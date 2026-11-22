@@ -5,7 +5,6 @@ import {
   Search,
   ChevronDown,
   ChevronRight,
-  Plus,
   MoreHorizontal,
   Box,
   Folder,
@@ -15,14 +14,30 @@ import {
 } from "lucide-react";
 import { useStore } from "../../app/Store";
 import { CAEIcon, type CAEIconName } from "../../components/CAEIcon";
-import type { Command } from "../../types/domain";
+import { demoNodeSetOwners } from "../../types/domain";
+import type { Command, NodeSetOwnerId } from "../../types/domain";
+import { objectCommands } from "../ribbon/modelingRibbon";
 import s from "../workspace/Workspace.module.css";
+interface TreeObject {
+  id: string;
+  name: string;
+  branch?: {
+    label: string;
+    icon: CAEIconName;
+    items: ReadonlyArray<{ id: string; name: string }>;
+  };
+}
+interface MenuAction {
+  command?: Command;
+  editingId?: string;
+  nodeSetOwnerId?: NodeSetOwnerId;
+}
 interface Group {
   id: string;
   label: string;
   icon: CAEIconName;
   command?: Command;
-  children: { id: string; name: string }[];
+  children: TreeObject[];
 }
 export interface TreeViewState {
   style: "original" | "compact";
@@ -31,10 +46,17 @@ export interface TreeViewState {
   expanded: string[];
 }
 export const initialTreeView = (): TreeViewState => ({
-  style: "original", tab: "model", search: "",
-  expanded: ["parts", "sets", "steps", "optimization", "task"],
+  style: "original",
+  tab: "model",
+  search: "",
+  expanded: ["parts", "sets", "steps", "loads", "optimization", "task"],
 });
-export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
+export function ModelTree({
+  onClose,
+  onOpenResults,
+  viewState,
+  onViewChange,
+}: {
   onClose: () => void;
   onOpenResults: () => void;
   viewState: TreeViewState;
@@ -43,6 +65,7 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
   const { state, dispatch } = useStore();
   const treeRef = useRef<HTMLDivElement>(null);
   const focusedId = useRef("");
+  const revealedSetId = useRef("");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLElement | null>(null);
   const model = state.models[state.model],
@@ -51,11 +74,9 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
   const setTab = (tab: TreeViewState["tab"]) => onViewChange({ tab });
   const setSearch = (search: string) => onViewChange({ search });
   const setExpanded = (expanded: string[]) => onViewChange({ expanded });
-  const [menu, setMenu] = useState<{
-    x: number;
-    y: number;
-    command?: Command;
-  } | null>(null);
+  const [menu, setMenu] = useState<
+    (MenuAction & { x: number; y: number }) | null
+  >(null);
   useEffect(() => {
     if (menu)
       menuRef.current
@@ -77,12 +98,36 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
       document.removeEventListener("keydown", escape);
     };
   }, [menu]);
+  const selectedOwnerId = model.sets.find(
+    (set) => set.id === state.selectedTree,
+  )?.ownerId;
+  useEffect(() => {
+    if (!selectedOwnerId || revealedSetId.current === state.selectedTree)
+      return;
+    revealedSetId.current = state.selectedTree;
+    const groupId = selectedOwnerId === "part" ? "parts" : "assembly";
+    const missing = [groupId, selectedOwnerId].filter(
+      (id) => !expanded.includes(id),
+    );
+    if (missing.length) onViewChange({ expanded: [...expanded, ...missing] });
+  }, [expanded, onViewChange, selectedOwnerId, state.selectedTree]);
+  const ownedSets = (id: NodeSetOwnerId, name: string): TreeObject => ({
+    id,
+    name,
+    branch: {
+      label: `${demoNodeSetOwners[id].label} 节点集合`,
+      icon: "nodes",
+      items: model.sets.filter((set) => set.ownerId === id),
+    },
+  });
   const groups: Group[] = [
     {
       id: "parts",
       label: "部件",
       icon: "part",
-      children: empty ? [] : [{ id: "part", name: "Part-1 · 安装支架" }],
+      children: empty
+        ? []
+        : [ownedSets("part", `${demoNodeSetOwners.part.label} · 安装支架`)],
     },
     { id: "materials", label: "材料", icon: "material", children: [] },
     { id: "sections", label: "截面", icon: "section", children: [] },
@@ -90,7 +135,9 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
       id: "assembly",
       label: "装配",
       icon: "instance",
-      children: empty ? [] : [{ id: "instance", name: "Bracket-1" }],
+      children: empty
+        ? []
+        : [ownedSets("instance", demoNodeSetOwners.instance.label)],
     },
     {
       id: "steps",
@@ -108,14 +155,20 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
       icon: "interaction",
       children: [],
     },
-    { id: "loads", label: "载荷", icon: "load", children: [] },
+    {
+      id: "loads",
+      label: "载荷",
+      icon: "load",
+      command: "load",
+      children: model.loads ?? [],
+    },
     { id: "boundaries", label: "边界条件", icon: "boundary", children: [] },
     {
       id: "sets",
       label: "节点集合",
       icon: "nodes",
       command: "nodeSet",
-      children: model.sets.map((v) => ({ id: v.id, name: v.name })),
+      children: model.sets.filter((set) => !set.ownerId),
     },
     { id: "elements", label: "单元集合", icon: "elements", children: [] },
     {
@@ -123,30 +176,78 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
       label: "优化任务",
       icon: "task",
       command: "domain",
-      children: empty ? [] : [{ id: "task", name: "Task-1 · 拓扑优化" }],
+      children: empty
+        ? []
+        : [
+            {
+              id: "task",
+              name: "Task-1 · 拓扑优化",
+              branch: {
+                label: "Task-1 设计域",
+                icon: "domain",
+                items: model.domains,
+              },
+            },
+          ],
     },
   ];
-  const matches = (g: Group) =>
-    !search ||
-    g.label.includes(search) ||
-    g.children.some((c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()),
-    ) ||
-    (g.id === "optimization" &&
-      model.domains.some((domain) =>
-        domain.name.toLowerCase().includes(search.toLowerCase()),
-      ));
+  const searchTerm = search.toLowerCase();
+  const nameMatches = (name: string) => name.toLowerCase().includes(searchTerm);
+  const childMatches = (child: TreeObject) =>
+    nameMatches(child.name) ||
+    child.branch?.items.some((item) => nameMatches(item.name));
+  const matches = (group: Group) =>
+    nameMatches(group.label) || group.children.some(childMatches);
+  const editCommand = (id: string) => {
+    const items = {
+      nodeSet: model.sets,
+      step: model.steps,
+      load: model.loads ?? [],
+      domain: model.domains,
+    };
+    return (Object.keys(items) as Command[]).find((command) =>
+      items[command].some((item) => item.id === id),
+    );
+  };
   const editObject = (id: string, trigger: HTMLElement) => {
-    const command = model.sets.some((v) => v.id === id)
-      ? "nodeSet"
-      : model.steps.some((v) => v.id === id)
-        ? "step"
-        : model.domains.some((v) => v.id === id)
-          ? "domain"
-          : null;
+    const command = editCommand(id);
     if (!command) return;
     rememberDialogTrigger(trigger);
     dispatch({ type: "open", command, id });
+  };
+  const openMenu = (
+    trigger: HTMLElement,
+    action: MenuAction = {},
+    point?: { x: number; y: number },
+  ) => {
+    if (empty || state.command) return;
+    menuTrigger.current = trigger;
+    const rect = trigger.getBoundingClientRect();
+    setMenu({
+      x: point?.x ?? rect.left,
+      y: point?.y ?? rect.bottom,
+      ...action,
+    });
+  };
+  const openObjectMenu = (
+    trigger: HTMLElement,
+    point?: { x: number; y: number },
+  ) => {
+    const id = trigger.dataset.id!;
+    const editing = editCommand(id);
+    const nodeSetOwnerId = id === "part" || id === "instance" ? id : undefined;
+    const command =
+      editing ??
+      (nodeSetOwnerId
+        ? "nodeSet"
+        : groups.find((group) => group.id === id)?.command);
+    if (!command) return false;
+    openMenu(
+      trigger,
+      { command, editingId: editing ? id : undefined, nodeSetOwnerId },
+      point,
+    );
+    return true;
   };
   useEffect(() => {
     const items = Array.from(
@@ -162,35 +263,49 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
     if (current) focusedId.current = current.dataset.id ?? "";
   });
   return (
-    <aside className={s.sidebar} aria-label="模型导航" data-tree-style={treeStyle}>
-      <div
-        className={s.treeTabs}
-        role="tablist"
-        aria-label="导航树类型"
-        onKeyDown={(e) => moveFocus(e, "tab")}
-      >
-        <button
-          role="tab"
-          aria-selected={tab === "model"}
-          tabIndex={tab === "model" ? 0 : -1}
-          aria-controls="tree-panel"
-          id="model-tab"
-          onClick={() => setTab("model")}
+    <aside
+      className={s.sidebar}
+      aria-label="模型导航"
+      data-tree-style={treeStyle}
+    >
+      <div className={s.treeTabs}>
+        <div
+          className={s.treeTabList}
+          role="tablist"
+          aria-label="导航树类型"
+          onKeyDown={(e) => moveFocus(e, "tab")}
         >
-          模型
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "result"}
-          tabIndex={tab === "result" ? 0 : -1}
-          aria-controls="tree-panel"
-          id="result-tab"
-          onClick={() => setTab("result")}
+          <button
+            role="tab"
+            aria-selected={tab === "model"}
+            tabIndex={tab === "model" ? 0 : -1}
+            aria-controls="tree-panel"
+            id="model-tab"
+            onClick={() => setTab("model")}
+          >
+            模型
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === "result"}
+            tabIndex={tab === "result" ? 0 : -1}
+            aria-controls="tree-panel"
+            id="result-tab"
+            onClick={() => setTab("result")}
+          >
+            结果
+          </button>
+        </div>
+        <select
+          className={s.treeStyleSelect}
+          aria-label="模型树样式"
+          value={treeStyle}
+          onChange={(e) =>
+            onViewChange({ style: e.target.value as TreeViewState["style"] })
+          }
         >
-          结果
-        </button>
-        <select className={s.treeStyleSelect} aria-label="模型树样式" value={treeStyle} onChange={e => onViewChange({ style: e.target.value as TreeViewState["style"] })}>
-          <option value="original">现有方案</option><option value="compact">轮廓方案</option>
+          <option value="original">现有方案</option>
+          <option value="compact">轮廓方案</option>
         </select>
         <button className={s.iconButton} title="收起模型树" onClick={onClose}>
           <X size={13} />
@@ -211,7 +326,11 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
               <br />
               可以打开工作台示意结果体验查看流程。
             </p>
-            <button className={s.iconButton} onClick={onOpenResults} disabled={!!state.command}>
+            <button
+              className={s.iconButton}
+              onClick={onOpenResults}
+              disabled={!!state.command}
+            >
               查看示意结果
             </button>
           </div>
@@ -235,15 +354,15 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                 title="创建对象菜单"
                 disabled={empty || !!state.command}
                 aria-haspopup="menu"
-                aria-expanded={!!menu}
+                aria-expanded={
+                  !!menu && menuTrigger.current?.id === "tree-menu-trigger"
+                }
                 onClick={(e) => {
                   e.stopPropagation();
-                  menuTrigger.current = e.currentTarget;
-                  const r = e.currentTarget.getBoundingClientRect();
-                  setMenu({ x: r.left, y: r.bottom });
+                  openMenu(e.currentTarget);
                 }}
               >
-                <Plus size={14} />
+                <MoreHorizontal size={15} />
               </button>
             </div>
             <div
@@ -294,7 +413,12 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                       (item) => item.dataset.id === target.dataset.parent,
                     );
                 } else if (e.key === "F2") editObject(id, target);
-                else return;
+                else if (
+                  e.key === "ContextMenu" ||
+                  (e.shiftKey && e.key === "F10")
+                ) {
+                  if (!openObjectMenu(target)) return;
+                } else return;
                 e.preventDefault();
                 next?.focus();
               }}
@@ -308,31 +432,19 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                 const target = (e.target as HTMLElement).closest<HTMLElement>(
                   '[role="treeitem"]',
                 );
-                if (target && !groups.some((g) => g.id === target.dataset.id)) {
-                  e.preventDefault();
-                  editObject(target.dataset.id!, target);
-                }
+                if (!target) return;
+                const point =
+                  e.clientX || e.clientY
+                    ? { x: e.clientX, y: e.clientY }
+                    : undefined;
+                if (openObjectMenu(target, point)) e.preventDefault();
               }}
             >
               {groups.filter(matches).map((group) => {
                 const open = expanded.includes(group.id) || !!search;
                 return (
                   <div key={group.id}>
-                    <div
-                      className={s.treeRow}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        if (group.command && !empty && !state.command) {
-                          menuTrigger.current =
-                            e.currentTarget.querySelector("button");
-                          setMenu({
-                            x: e.clientX,
-                            y: e.clientY,
-                            command: group.command,
-                          });
-                        }
-                      }}
-                    >
+                    <div className={s.treeRow}>
                       <button
                         role="treeitem"
                         data-id={group.id}
@@ -347,7 +459,11 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                           )
                         }
                       >
-                        {treeStyle === "compact" ? <span className={s.treeExpander} aria-hidden="true">{open ? "−" : "+"}</span> : open ? (
+                        {treeStyle === "compact" ? (
+                          <span className={s.treeExpander} aria-hidden="true">
+                            {open ? "−" : "+"}
+                          </span>
+                        ) : open ? (
                           <ChevronDown size={12} />
                         ) : (
                           <ChevronRight size={12} />
@@ -361,13 +477,17 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                           className={s.treeCreate}
                           tabIndex={-1}
                           disabled={!!state.command}
-                          aria-label={`从树创建${group.id === "steps" ? "分析步" : group.id === "sets" ? "节点集合" : "设计域"}`}
-                          title="创建"
-                          onClick={() =>
-                            dispatch({ type: "open", command: group.command! })
-                          }
+                          aria-haspopup="menu"
+                          aria-label={`${group.label}操作`}
+                          title={`${group.label}操作`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openMenu(event.currentTarget, {
+                              command: group.command,
+                            });
+                          }}
                         >
-                          <Plus size={12} />
+                          <MoreHorizontal size={13} />
                         </button>
                       )}
                     </div>
@@ -375,108 +495,126 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                       <div role="group">
                         {group.children
                           .filter(
-                            (c) =>
-                              !search ||
-                              group.label.includes(search) ||
-                              (group.id === "optimization" &&
-                                model.domains.some((domain) =>
-                                  domain.name
-                                    .toLowerCase()
-                                    .includes(search.toLowerCase()),
-                                )) ||
-                              c.name
-                                .toLowerCase()
-                                .includes(search.toLowerCase()),
+                            (child) =>
+                              nameMatches(group.label) || childMatches(child),
                           )
-                          .map((c) => (
-                            <button
-                              key={c.id}
-                              role="treeitem"
-                              data-id={c.id}
-                              data-parent={group.id}
-                              aria-level={2}
-                              tabIndex={-1}
-                              aria-selected={state.selectedTree === c.id}
-                              aria-expanded={
-                                c.id === "task"
-                                  ? expanded.includes("task") || !!search
-                                  : undefined
-                              }
-                              aria-owns={
-                                c.id === "task" &&
-                                (expanded.includes("task") || !!search) &&
-                                model.domains.length
-                                  ? "task-domains"
-                                  : undefined
-                              }
-                              className={s.treeChild}
-                              title={c.name}
-                              onClick={() => {
-                                dispatch({ type: "tree", value: c.id });
-                                if (c.id === "task")
-                                  setExpanded(
-                                    expanded.includes("task")
-                                      ? expanded.filter((id) => id !== "task")
-                                      : [...expanded, "task"],
-                                  );
-                                if (group.id === "steps")
-                                  dispatch({ type: "step", value: c.name });
-                              }}
-                            >
-                              <span className={s.treeLine} />
-                              {group.id === "optimization" ? (
-                                <Folder size={13} />
-                              ) : (
-                                <Box size={13} />
-                              )}
-                              <span>{c.name}</span>
-                            </button>
-                          ))}
-                        {group.id === "optimization" &&
-                          (expanded.includes("task") || !!search) &&
-                          model.domains.length > 0 && (
-                            <div
-                              id="task-domains"
-                              role="group"
-                              aria-label="Task-1 设计域"
-                              className={s.domainChildren}
-                            >
-                              {model.domains
-                                .filter(
-                                  (domain) =>
-                                    !search ||
-                                    domain.name
-                                      .toLowerCase()
-                                      .includes(search.toLowerCase()) ||
-                                    group.label.includes(search),
-                                )
-                                .map((domain) => (
-                                  <button
-                                    key={domain.id}
-                                    role="treeitem"
-                                    data-id={domain.id}
-                                    data-parent="task"
-                                    aria-level={3}
-                                    tabIndex={-1}
-                                    className={s.treeChild}
-                                    aria-selected={
-                                      state.selectedTree === domain.id
-                                    }
-                                    onClick={() =>
+                          .map((child) => {
+                            const branch = child.branch;
+                            const branchOpen =
+                              expanded.includes(child.id) || !!search;
+                            const branchItems = branch?.items.filter(
+                              (item) =>
+                                nameMatches(group.label) ||
+                                nameMatches(child.name) ||
+                                nameMatches(item.name),
+                            );
+                            const expandable =
+                              child.id === "task" || !!branch?.items.length;
+                            const branchId =
+                              branchOpen && branchItems?.length
+                                ? `tree-${child.id}-children`
+                                : undefined;
+                            return (
+                              <div key={child.id}>
+                                <button
+                                  role="treeitem"
+                                  data-id={child.id}
+                                  data-parent={group.id}
+                                  aria-level={2}
+                                  tabIndex={-1}
+                                  aria-selected={
+                                    state.selectedTree === child.id
+                                  }
+                                  aria-expanded={
+                                    expandable ? branchOpen : undefined
+                                  }
+                                  aria-owns={branchId}
+                                  className={s.treeChild}
+                                  title={child.name}
+                                  onClick={() => {
+                                    dispatch({ type: "tree", value: child.id });
+                                    if (expandable)
+                                      setExpanded(
+                                        expanded.includes(child.id)
+                                          ? expanded.filter(
+                                              (id) => id !== child.id,
+                                            )
+                                          : [...expanded, child.id],
+                                      );
+                                    if (group.id === "steps")
                                       dispatch({
-                                        type: "tree",
-                                        value: domain.id,
-                                      })
-                                    }
-                                    title={domain.name}
+                                        type: "step",
+                                        value: child.name,
+                                      });
+                                  }}
+                                >
+                                  <span
+                                    className={s.treeLine}
+                                    aria-hidden="true"
+                                  />
+                                  {expandable &&
+                                    (branchOpen ? (
+                                      <ChevronDown
+                                        size={12}
+                                        aria-hidden="true"
+                                      />
+                                    ) : (
+                                      <ChevronRight
+                                        size={12}
+                                        aria-hidden="true"
+                                      />
+                                    ))}
+                                  {group.id === "optimization" ? (
+                                    <Folder size={13} aria-hidden="true" />
+                                  ) : group.id === "loads" ? (
+                                    <CAEIcon name="pointForce" size={13} />
+                                  ) : group.id === "sets" ? (
+                                    <CAEIcon name="nodes" size={13} />
+                                  ) : (
+                                    <Box size={13} aria-hidden="true" />
+                                  )}
+                                  <span>{child.name}</span>
+                                </button>
+                                {branch && branchId && (
+                                  <div
+                                    id={branchId}
+                                    role="group"
+                                    aria-label={branch.label}
+                                    className={s.domainChildren}
                                   >
-                                    <span className={s.treeLine} />
-                                    <CAEIcon name="domain" size={13} />
-                                    <span>{domain.name}</span>
-                                  </button>
-                                ))}
-                            </div>
-                          )}
+                                    {branchItems?.map((item) => (
+                                      <button
+                                        key={item.id}
+                                        role="treeitem"
+                                        data-id={item.id}
+                                        data-parent={child.id}
+                                        aria-level={3}
+                                        tabIndex={-1}
+                                        className={s.treeChild}
+                                        aria-selected={
+                                          state.selectedTree === item.id
+                                        }
+                                        onClick={() =>
+                                          dispatch({
+                                            type: "tree",
+                                            value: item.id,
+                                          })
+                                        }
+                                        title={item.name}
+                                      >
+                                        <span
+                                          className={s.treeLine}
+                                          aria-hidden="true"
+                                        />
+                                        <CAEIcon name={branch.icon} size={13} />
+                                        <span>{item.name}</span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                       </div>
                     )}
                   </div>
@@ -504,7 +642,7 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
             top: Math.min(menu.y, window.innerHeight - 130),
           }}
           role="menu"
-          aria-label="创建对象"
+          aria-label={menu.editingId ? "对象操作" : "创建对象"}
           ref={menuRef}
           onKeyDown={(e) => {
             moveFocus(e, "menuitem");
@@ -515,13 +653,7 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
             }
           }}
         >
-          {(
-            [
-              { command: "nodeSet", label: "创建节点集合" },
-              { command: "step", label: "创建分析步" },
-              { command: "domain", label: "创建设计域" },
-            ] as const
-          )
+          {Object.values(objectCommands)
             .filter((i) => !menu.command || menu.command === i.command)
             .map((i) => (
               <button
@@ -530,10 +662,16 @@ export function ModelTree({ onClose, onOpenResults, viewState, onViewChange }: {
                 disabled={empty}
                 onClick={() => {
                   rememberDialogTrigger(menuTrigger.current);
-                  dispatch({ type: "open", command: i.command });
+                  setMenu(null);
+                  dispatch({
+                    type: "open",
+                    command: i.command,
+                    id: menu.editingId,
+                    nodeSetOwnerId: menu.nodeSetOwnerId,
+                  });
                 }}
               >
-                {i.label}
+                {menu.editingId ? "编辑" : i.label}
               </button>
             ))}
         </div>

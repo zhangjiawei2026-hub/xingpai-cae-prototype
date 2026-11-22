@@ -34,6 +34,44 @@ export type CAEIconName =
   | "viewBottom"
   | "zoomIn"
   | "zoomOut"
+  | "midSurface"
+  | "geometryClean"
+  | "array"
+  | "sectionAssign"
+  | "beamAxis"
+  | "checkProperty"
+  | "laminate"
+  | "fiber"
+  | "pointMass"
+  | "analysisSettings"
+  | "massScaling"
+  | "job"
+  | "report"
+  | "fieldOutput"
+  | "historyOutput"
+  | "contactProperty"
+  | "contactPair"
+  | "generalContact"
+  | "tie"
+  | "kinematic"
+  | "flexible"
+  | "rigid"
+  | "mpc"
+  | "pointForce"
+  | "gravity"
+  | "velocity"
+  | "acceleration"
+  | "temperature"
+  | "predefinedField"
+  | "meshControl"
+  | "localSize"
+  | "meshQuality"
+  | "normals"
+  | "freeEdges"
+  | "nodeEdit"
+  | "datum"
+  | "motion"
+  | "amplitude"
   | "wireframe"
   | "resultLinear"
   | "resultHarmonic"
@@ -71,7 +109,15 @@ export type CAEIconName =
   | "box";
 
 export type CAEIconBadge =
-  "add" | "edit" | "manage" | "delete" | "move" | "rotate" | "view" | "assign";
+  | "add"
+  | "edit"
+  | "manage"
+  | "delete"
+  | "move"
+  | "rotate"
+  | "transfer"
+  | "view"
+  | "assign";
 
 type P = [number, number];
 const pts = (...p: P[]) => p.map(([x, y]) => `${x},${y}`).join(" ");
@@ -155,7 +201,13 @@ const Dot = ({ at, r = 2.4 }: { at: P; r?: number }) => (
 
 type CubeFace = "top" | "front" | "right";
 /** View-orientation cube: the viewed face(s) are lit blue, the rest stay pale. */
-function ViewCube({ lit, reverse = false }: { lit: CubeFace[]; reverse?: boolean }) {
+function ViewCube({
+  lit,
+  reverse = false,
+}: {
+  lit: CubeFace[];
+  reverse?: boolean;
+}) {
   const v = iso(16, 4.5, 11, 12);
   const faces: [CubeFace, "f1" | "f2" | "f3", P[]][] = [
     ["top", "f1", [v.top, v.r, v.f, v.l]],
@@ -186,6 +238,372 @@ function glyph(
   hiddenNodes: number[] = [],
 ): ReactNode {
   switch (name) {
+    case "midSurface":
+      return (
+        <>
+          <Box cx={16} y={4} w={12} h={10} ghost />
+          <polygon className={c.highlightFace} points="16,9 28,15 16,21 4,15" />
+          <path className={c.dash} d="M4 15v5l12 6 12-6v-5" />
+        </>
+      );
+    case "geometryClean":
+      return (
+        <>
+          <path className={c.blueFace} d="M4 11 10 5h17v15l-6 6H4z" />
+          <ellipse className={c.dashThin} cx="12" cy="15" rx="3.2" ry="2" />
+          <path className={c.dashThin} d="m19 7 5 4-5 4z" />
+          <path className={c.force} d="m19 19 6 6m0-6-6 6" />
+        </>
+      );
+    case "array":
+      return (
+        <>
+          <Box cx={8} y={14} w={5} h={5} />
+          <Box cx={16} y={9} w={5} h={5} />
+          <Box cx={24} y={4} w={5} h={5} />
+        </>
+      );
+    case "sectionAssign":
+      return (
+        <>
+          <path className={c.blueFace} d="M3 4h13v3h-5v6h5v3H3v-3h5V7H3z" />
+          <path className={c.resultTrace} d="m4 27 24-7m-24 4v6m24-13v6" />
+          <path className={c.anaLine} d="m11 18 9 4m-2-4 2 4-5 1" />
+          <Dot at={[20, 22.3]} r={2.1} />
+        </>
+      );
+    case "beamAxis":
+      return (
+        <>
+          <polygon className={c.blueFace} points="4,17 21,8 28,11 11,20" />
+          <polygon className={c.blueFace} points="11,20 28,11 28,17 11,26" />
+          <polygon className={c.contourMid} points="4,17 11,20 11,26 4,23" />
+          <path className={c.axX} d="m8 22 21-11m-5 0h5l-2 4" />
+          <path className={c.axY} d="m8 22 10 5m-3-4 3 4h-5" />
+          <path className={c.axZ} d="M8 22V7m-3 4 3-4 3 4" />
+        </>
+      );
+    case "checkProperty":
+      return (
+        <>
+          <rect
+            className={c.blueFace}
+            x="5"
+            y="4"
+            width="17"
+            height="23"
+            rx="2"
+          />
+          <path d="M8 9h10m-10 5h8m-8 5h5" />
+          <circle className={c.lens} cx="21" cy="20" r="5" />
+          <path className={c.lensHandle} d="m25 24 4 4" />
+        </>
+      );
+    case "laminate":
+      return (
+        <>
+          {[16, 10, 4].map((y) => (
+            <polygon
+              key={y}
+              className={y === 4 ? c.highlightFace : c.blueFace}
+              points={`16,${y} 28,${y + 6} 16,${y + 12} 4,${y + 6}`}
+            />
+          ))}
+          <path className={c.grid} d="m10 10 8-4m-4 6 8-4m-4 6 8-4" />
+        </>
+      );
+    case "fiber":
+      return (
+        <>
+          <polygon className={c.blueFace} points="16,6 29,13 16,22 3,15" />
+          <path
+            className={c.anaLine}
+            d="m8 15 10-7m-6 10 10-7m-6 10 10-7m-4 0h4l-1 4"
+          />
+        </>
+      );
+    case "pointMass":
+      return (
+        <>
+          <Dot at={[16, 16]} r={5} />
+          <path
+            className={c.anaLine}
+            d="M5 16a11 11 0 0 1 17-9l2 2m-5 0h5V4M27 16a11 11 0 0 1-17 9l-2-2m5 0H8v5"
+          />
+        </>
+      );
+    case "analysisSettings":
+    case "massScaling":
+      return (
+        <>
+          <rect
+            className={c.blueFace}
+            x="4"
+            y="5"
+            width="24"
+            height="22"
+            rx="2"
+          />
+          <path
+            className={c.anaLine}
+            d={
+              name === "massScaling"
+                ? "M8 21h16m-12-8h4m8 0h-4m-9-3 5 6m4-2 5-4"
+                : "M8 11h16M8 17h16M8 23h16"
+            }
+          />
+          {name === "analysisSettings" && (
+            <>
+              <Dot at={[12, 11]} r={2.4} />
+              <Dot at={[20, 17]} r={2.4} />
+              <Dot at={[15, 23]} r={2.4} />
+            </>
+          )}
+        </>
+      );
+    case "job":
+    case "report":
+      return (
+        <>
+          <path className={c.blueFace} d="M6 4h13l6 6v18H6z" />
+          <path d="M19 4v7h6M10 14h10m-10 4h10m-10 4h7" />
+          {name === "report" && (
+            <path className={c.anaLine} d="M20 24h10m-4-4 4 4-4 4" />
+          )}
+        </>
+      );
+    case "fieldOutput":
+    case "historyOutput":
+      return (
+        <>
+          {name === "fieldOutput" ? (
+            <>
+              <path className={c.blueFace} d="M4 7h17v18H4z" />
+              <path d="M4 13h17M4 19h17M10 7v18M16 7v18" />
+            </>
+          ) : (
+            <>
+              <path d="M4 5v20h17" />
+              <path className={c.anaLine} d="m6 21 5-8 4 3 5-9" />
+            </>
+          )}
+          <path className={c.anaLine} d="M19 17h10m-4-4 4 4-4 4" />
+        </>
+      );
+    case "contactProperty":
+    case "contactPair":
+    case "generalContact":
+    case "tie":
+      return (
+        <>
+          <polygon className={c.blueFace} points="4,10 16,4 27,10 15,16" />
+          <polygon
+            className={c.highlightFace}
+            points="4,21 16,15 27,21 15,27"
+          />
+          {name === "contactProperty" && (
+            <path className={c.anaLine} d="M20 16h9m-9 4h9m-6-6v4m3 0v4" />
+          )}
+          {name === "contactPair" && (
+            <path
+              className={c.anaLine}
+              d="M15 11v5m-2-3 2 3 2-3m-2 10v-5m-2 3 2-3 2 3"
+            />
+          )}
+          {name === "generalContact" && (
+            <>
+              <path className={c.dash} d="M3 13v8m26-8v8M11 13v7m10-7v7" />
+              <Dot at={[5, 17]} r={2} />
+              <Dot at={[26, 17]} r={2} />
+            </>
+          )}
+          {name === "tie" && (
+            <path className={c.anaLine} d="M9 13v7m6-7v7m6-7v7" />
+          )}
+        </>
+      );
+    case "kinematic":
+      return (
+        <>
+          <path className={c.blueFace} d="M3 22h26v5H3z" />
+          <path className={c.anaLine} d="M16 6 6 22m10-16v16m0-16 10 16" />
+          <Dot at={[16, 6]} r={3.1} />
+          <Dot at={[6, 22]} r={2} />
+          <Dot at={[16, 22]} r={2} />
+          <Dot at={[26, 22]} r={2} />
+        </>
+      );
+    case "flexible":
+      return (
+        <>
+          <path
+            className={c.contourMid}
+            d="M4 17q6 7 12 7t12-7v5q-6 7-12 7T4 22z"
+          />
+          <path
+            className={c.resultTrace}
+            d="M16 6q-2 8-11 12m11-12v18m0-18q2 8 11 12"
+          />
+          <Dot at={[16, 6]} r={3.1} />
+          <Dot at={[5, 18]} r={2} />
+          <Dot at={[16, 24]} r={2} />
+          <Dot at={[27, 18]} r={2} />
+        </>
+      );
+    case "rigid":
+      return (
+        <>
+          <Box cx={16} y={12} w={11} h={8} />
+          <path className={c.anaLine} d="M16 7v13M8 15l8-8 8 8" />
+          <Dot at={[16, 7]} r={2.8} />
+        </>
+      );
+    case "mpc":
+      return (
+        <>
+          <path className={c.anaLine} d="m5 22 9-14 12 5-6 13z" />
+          <path className={c.dash} d="m5 22 21-9" />
+          {(
+            [
+              [5, 22],
+              [14, 8],
+              [26, 13],
+              [20, 26],
+            ] as P[]
+          ).map((p) => (
+            <Dot key={p.join()} at={p} r={2.7} />
+          ))}
+        </>
+      );
+    case "pointForce":
+    case "gravity":
+      return (
+        <>
+          <Box cx={16} y={16} w={10} h={5} tone="pale" />
+          <path className={c.force} d="M16 3v16m-4-5 4 5 4-5" />
+          {name === "pointForce" ? (
+            <Dot at={[16, 20]} r={2.4} />
+          ) : (
+            <path className={c.dash} d="M7 4v9m18-9v9" />
+          )}
+        </>
+      );
+    case "velocity":
+    case "acceleration":
+      return (
+        <>
+          <path className={c.blueFace} d="M6 17h15v9H6z" />
+          <path className={c.force} d="M7 11h19m-5-4 5 4-5 4" />
+          {name === "acceleration" && (
+            <path className={c.force} d="m13 7 5 4-5 4M3 21h3m-4 4h4" />
+          )}
+        </>
+      );
+    case "temperature":
+      return (
+        <>
+          <path
+            className={c.blueFace}
+            d="M13 19V6a3 3 0 0 1 6 0v13a6 6 0 1 1-6 0z"
+          />
+          <path className={c.force} d="M16 10v12m6-13h3m-3 5h3" />
+          <Dot at={[16, 23]} r={2.5} />
+        </>
+      );
+    case "predefinedField":
+      return (
+        <>
+          <polygon
+            className={c.blueFace}
+            points="3,17 18,24.5 29,19 29,23 18,28.5 3,21"
+          />
+          <polygon
+            className={c.contourCool}
+            points="3,17 14,11.5 19,14 8,19.5"
+          />
+          <polygon
+            className={c.contourMid}
+            points="8,19.5 19,14 24,16.5 13,22"
+          />
+          <polygon
+            className={c.contourWarm}
+            points="13,22 24,16.5 29,19 18,24.5"
+          />
+          <path className={c.grid} d="m8.5 14.25 15 7.5" />
+          <path className={c.anaLine} d="M14 3v9m-3-3 3 3 3-3" />
+        </>
+      );
+    case "meshControl":
+    case "localSize":
+    case "meshQuality":
+    case "normals":
+    case "freeEdges":
+      return (
+        <>
+          <path className={c.blueFace} d="M4 8h24v18H4z" />
+          <path
+            className={c.thin}
+            d="M4 14h24M4 20h24M12 8v18M20 8v18M4 8l8 6 8 6 8 6"
+          />
+          {name === "meshControl" && (
+            <>
+              <Dot at={[12, 14]} r={2.5} />
+              <Dot at={[20, 20]} r={2.5} />
+            </>
+          )}
+          {name === "localSize" && (
+            <path className={c.anaLine} d="M12 13v9m8-9v9m-8-5h8" />
+          )}
+          {name === "meshQuality" && (
+            <path className={c.highlightFace} d="M12 14h8v6z" />
+          )}
+          {name === "normals" && (
+            <>
+              <path className={c.axZ} d="M12 16V3M9 7l3-4 3 4" />
+              <path className={c.force} d="M21 19v10m-3-4 3 4 3-4" />
+            </>
+          )}
+          {name === "freeEdges" && (
+            <path className={c.highlightEdge} d="M4 8h24v18H4z" />
+          )}
+        </>
+      );
+    case "nodeEdit":
+      return (
+        <>
+          <path className={c.dash} d="M4 23h9V12" />
+          <Dot at={[9, 23]} r={3} />
+          <Dot at={[23, 9]} r={3} />
+          <path className={c.anaLine} d="m12 20 8-8m-4 0h4v4" />
+        </>
+      );
+
+    case "datum":
+      return (
+        <>
+          <path className={c.axX} d="m12 21 15 3m-4-4 4 4-5 2" />
+          <path className={c.axY} d="m12 21 10-8m-5 1 5-1-1 5" />
+          <path className={c.axZ} d="M12 21V4m-3 4 3-4 3 4" />
+          <Dot at={[12, 21]} r={2.3} />
+        </>
+      );
+    case "motion":
+      return (
+        <>
+          <path className={c.resultTrace} d="M7 24 25 8m-11 4 6 7m-9-4 6 7" />
+          <circle cx="6" cy="25" r="3.5" className={c.contourMid} />
+          <circle cx="26" cy="7" r="3.5" className={c.contourWarm} />
+          <path className={c.force} d="M6 8h13m-4-3 4 3-4 3" />
+        </>
+      );
+    case "amplitude":
+      return (
+        <>
+          <path className={c.thin} d="M5 4v23h23" />
+          <path className={c.resultTrace} d="M6 22c4 0 4-13 9-13s5 13 12 13" />
+        </>
+      );
+
     case "topologyDensity":
     case "topologyRetained":
     case "topologyRemoved": {
@@ -193,49 +611,109 @@ function glyph(
       const shades = [c.contourWarm, c.contourMid, c.contourCool];
       return (
         <>
-          {name !== "topologyDensity" && <rect x="4" y="4" width="24" height="24" rx="1" className={c.dash} />}
+          {name !== "topologyDensity" && (
+            <rect
+              x="4"
+              y="4"
+              width="24"
+              height="24"
+              rx="1"
+              className={c.dash}
+            />
+          )}
           {Array.from({ length: 9 }, (_, index) => {
             const kept = retained.includes(index);
             if (name === "topologyRetained" && !kept) return null;
             if (name === "topologyRemoved" && kept) return null;
-            return <rect key={index} x={4 + index % 3 * 8} y={4 + Math.floor(index / 3) * 8} width="8" height="8" className={name === "topologyDensity" ? shades[(Math.floor(index / 3) + index) % 3] : name === "topologyRetained" ? c.contourMid : c.contourWarm} />;
+            return (
+              <rect
+                key={index}
+                x={4 + (index % 3) * 8}
+                y={4 + Math.floor(index / 3) * 8}
+                width="8"
+                height="8"
+                className={
+                  name === "topologyDensity"
+                    ? shades[(Math.floor(index / 3) + index) % 3]
+                    : name === "topologyRetained"
+                      ? c.contourMid
+                      : c.contourWarm
+                }
+              />
+            );
           })}
         </>
       );
     }
     case "topologyObjective":
     case "topologyConstraint":
-      return <>
-        <path className={c.thin} d="M5 4v23h23" />
-        {name === "topologyConstraint" && <path className={c.dash} d="M5 14h23" />}
-        <path className={c.resultTrace} d={name === "topologyObjective" ? "M7 8l5 9 6 4 5 2h4" : "M7 10l5 6 6-8 5 9 4-2"} />
-      </>;
+      return (
+        <>
+          <path className={c.thin} d="M5 4v23h23" />
+          <path
+            className={c.dash}
+            d={name === "topologyObjective" ? "M5 23h23" : "M5 8h23M5 24h23"}
+          />
+          <path
+            className={c.resultTrace}
+            d={
+              name === "topologyObjective"
+                ? "M7 8l5 9 6 4 5 2h4"
+                : "M7 10l5 6 6-8 5 9 4-2"
+            }
+          />
+        </>
+      );
     case "topologyThresholdReset":
-      return <>
-        <path className={c.resultTrace} d="M8 13a9 9 0 1 1 0 8M8 6v7h7M14 17h7m-3.5-3.5v7" />
-      </>;
+      return (
+        <>
+          <path
+            className={c.resultTrace}
+            d="M8 13a9 9 0 1 1 0 8M8 6v7h7M14 17h7m-3.5-3.5v7"
+          />
+        </>
+      );
     case "connector":
-      return <>
-        <path className={c.resultTrace} d="M7 24 25 8m-11 4 6 7m-9-4 6 7" />
-        <circle cx="6" cy="25" r="3.5" className={c.contourMid} />
-        <circle cx="26" cy="7" r="3.5" className={c.contourWarm} />
-      </>;
+      return (
+        <>
+          <path className={c.resultTrace} d="M7 24 25 8m-11 4 6 7m-9-4 6 7" />
+          <circle cx="6" cy="25" r="3.5" className={c.contourMid} />
+          <circle cx="26" cy="7" r="3.5" className={c.contourWarm} />
+        </>
+      );
     case "transfer":
-      return <>
-        <rect x="3" y="21" width="8" height="8" rx="1" className={c.contourCool} />
-        <rect x="21" y="3" width="8" height="8" rx="1" className={c.dash} />
-        <path className={c.resultTrace} d="M10 22 23 9m-7 0h7v7" />
-      </>;
+      return (
+        <>
+          <rect
+            x="3"
+            y="21"
+            width="8"
+            height="8"
+            rx="1"
+            className={c.contourCool}
+          />
+          <rect x="21" y="3" width="8" height="8" rx="1" className={c.dash} />
+          <path className={c.resultTrace} d="M10 22 23 9m-7 0h7v7" />
+        </>
+      );
     case "surface":
-      return <>
-        <path className={c.contourCool} d="M3 12c9-15 17 3 26-7v15c-9 10-17-8-26 7z" />
-        <path className={c.grid} d="M11 7v15m9-13v15M3 19c9-14 17 4 26-7" />
-      </>;
+      return (
+        <>
+          <path
+            className={c.contourCool}
+            d="M3 12c9-15 17 3 26-7v15c-9 10-17-8-26 7z"
+          />
+          <path className={c.grid} d="M11 7v15m9-13v15M3 19c9-14 17 4 26-7" />
+        </>
+      );
     case "referencePoint":
-      return <>
-        <path className={c.resultTrace} d="M12 20V5m-3 4 3-4 3 4M12 20h15m-4-3 4 3-4 3M12 20l-7 7" />
-        <circle cx="12" cy="20" r="3" className={c.contourWarm} />
-      </>;
+      return (
+        <>
+          <ellipse className={c.dash} cx="16" cy="19" rx="11" ry="5" />
+          <path className={c.thin} d="M16 5v23M5 19h22m-17 7 12-14" />
+          <circle cx="16" cy="19" r="4.1" className={c.contourWarm} />
+        </>
+      );
     case "resultContour": {
       const v = iso(16, 4, 11, 12);
       return (
@@ -520,7 +998,7 @@ function glyph(
     case "instance":
       return (
         <>
-          <Box cx={19} y={3} w={9} h={9} ghost />
+          <Box cx={19} y={3} w={9} h={9} tone="pale" />
           <Box cx={13} y={10} w={9} h={10} />
         </>
       );
@@ -528,6 +1006,7 @@ function glyph(
       return (
         <>
           <circle className={c.matFill} cx="16" cy="16" r="12" />
+          <path className={c.thin} d="M6 20c6-4 12-4 20 0m-17 4c5-2 9-2 14 0" />
           {fine && (
             <ellipse className={c.thin} cx="16" cy="16" rx="12" ry="4.2" />
           )}
@@ -607,7 +1086,7 @@ function glyph(
       return (
         <>
           <Box cx={16} y={2.5} w={8} h={7.5} />
-          <path className={c.support} d="M16 18.5 10.5 25h11Z" />
+          <path className={c.support} d="M7 18.5h18v7H7z" />
           <path className={c.axis} d="M7 25.5h18" />
           {fine && (
             <path
@@ -829,13 +1308,13 @@ function glyph(
   }
 }
 
-const badgeGlyph: Record<CAEIconBadge, string> = {
+const badgeGlyph: Record<Exclude<CAEIconBadge, "manage">, string> = {
   add: "M25 21.6v6.8M21.6 25h6.8",
   edit: "m22.2 27.8.7-2.7 4.1-4.1 2 2-4.1 4.1Z",
-  manage: "M21.8 22.6h6.4M21.8 25h6.4M21.8 27.4h6.4",
   delete: "m22.4 22.4 5.2 5.2m0-5.2-5.2 5.2",
   move: "M25 21.2v7.6M21.2 25h7.6M23.7 22.5 25 21.2l1.3 1.3M23.7 27.5l1.3 1.3 1.3-1.3",
   rotate: "M28.3 25a3.3 3.3 0 1 1-1-2.4m.4-1.8v2.2h-2.2",
+  transfer: "M21.5 25h7m-3-3 3 3-3 3m-4-4v2",
   view: "M21.2 25c2.2-3.4 5.4-3.4 7.6 0-2.2 3.4-5.4 3.4-7.6 0Zm3.8-.9v1.8",
   assign: "M21.4 25h6.4M25.4 22.4 28 25l-2.6 2.6",
 };
@@ -1012,7 +1491,8 @@ export function CAEIcon({
   const fine = size >= 20;
   const stroke = size >= 24 ? 1.35 : size >= 16 ? 1.15 : 1;
   const { defs, vars } = finish(u);
-  const g = fine ? ground[name] : undefined;
+  const manager = badge === "manage";
+  const g = fine && !manager ? ground[name] : undefined;
   return (
     <svg
       className={c.icon}
@@ -1024,6 +1504,7 @@ export function CAEIcon({
       strokeLinejoin="round"
       aria-hidden="true"
       data-icon={name}
+      data-manager={manager || undefined}
       data-fine={fine || undefined}
       style={vars as CSSProperties}
     >
@@ -1037,8 +1518,29 @@ export function CAEIcon({
           ry={g[2] * 0.28}
         />
       )}
-      {glyph(name, fine, hiddenNodes)}
-      {badge && (
+      {manager ? (
+        <>
+          <rect
+            className={c.blueFace}
+            x="3"
+            y="4"
+            width="23"
+            height="23"
+            rx="2.5"
+          />
+          <path className={c.anaLine} d="M3.5 10h22M8 15h13M8 20h5" />
+          <circle className={c.managerBadge} cx="24" cy="23" r="8" />
+          <g
+            className={c.managerObject}
+            transform="translate(17 16) scale(.44)"
+          >
+            {glyph(name, false)}
+          </g>
+        </>
+      ) : (
+        glyph(name, fine, hiddenNodes)
+      )}
+      {badge && badge !== "manage" && (
         <g>
           <circle
             className={`${c.badge} ${badge === "delete" ? c.badgeDanger : ""}`}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Dialog, formStyles } from "../../components/Dialog";
 import { CAEIcon } from "../../components/CAEIcon";
+import { rememberDialogTrigger } from "../../components/dialogFocus";
 import {
   currentResult,
   datasets,
@@ -16,9 +17,16 @@ import s from "./Results.module.css";
 
 import { Group, Numeric, Select, Toggle } from "./ResultRibbonControls";
 import { TopologyGroups, TopologySource } from "./TopologyRibbon";
+import { TopologyHistory } from "./TopologyHistory";
+import {
+  demoProvenance,
+  downloadResult,
+  resultSnapshot,
+  type ResultSnapshot,
+} from "./resultFiles";
 import {
   resultKinds,
-  topologyEvaluation,
+  type TopologyEvaluation,
   type ResultKind,
 } from "./topologyResult";
 
@@ -32,18 +40,29 @@ const layoutGlyphs = {
   four: "resultFour",
   single: "resultSingle",
 } as const;
-const details = {
-  导出: "导出格式与结果字段待确认。",
-  报告: "报告模板与数据范围待确认。",
-  自定义运算: "表达式语法、输入变量和校验规则待确认。",
-  ...topologyEvaluation,
-} as const;
+type DetailTitle = TopologyEvaluation | "导出" | "报告" | "自定义运算";
+type ResultDetail = { title: DetailTitle; snapshot?: ResultSnapshot };
 
 export function ResultRibbon({ review }: { review: ResultReview }) {
   const { result, change, choose } = review;
   const isTopology = review.kind === "topology";
   const context = currentResult(result);
-  const [detail, setDetail] = useState<keyof typeof details>();
+  const [detail, setDetail] = useState<ResultDetail>();
+  function openDetail(title: DetailTitle, trigger: HTMLButtonElement) {
+    rememberDialogTrigger(trigger);
+    const needsSnapshot =
+      title === "导出" || title === "报告" || title === "结果摘要";
+    setDetail({
+      title,
+      snapshot: needsSnapshot ? resultSnapshot(review) : undefined,
+    });
+  }
+  const downloadFormat =
+    detail?.title === "导出"
+      ? "csv"
+      : detail?.title === "报告"
+        ? "html"
+        : undefined;
   const [clearOpen, setClearOpen] = useState(false);
   const clear = useRef<HTMLButtonElement>(null);
   const probe = useRef<HTMLButtonElement>(null);
@@ -136,7 +155,7 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
         )}
       </Group>
       {isTopology ? (
-        <TopologyGroups review={review} onEvaluation={setDetail} />
+        <TopologyGroups review={review} onEvaluation={openDetail} />
       ) : (
         <>
           <Group label="显示模式">
@@ -160,18 +179,24 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
               简谐
             </button>
           </Group>
-          <Group label="云图">
-            <button
-              aria-pressed={result.cloud}
-              onClick={() => change({ cloud: !result.cloud })}
-            >
-              <CAEIcon name="resultContour" size={19} />
-              云图
-            </button>
+          <Group
+            label="云图"
+            switchControl={
+              <button
+                className={s.large}
+                aria-pressed={result.cloud}
+                onClick={() => change({ cloud: !result.cloud })}
+              >
+                <CAEIcon name="resultContour" size={28} />
+                云图
+              </button>
+            }
+          >
             <Select
               label="变量"
               name="结果变量"
               value={result.field}
+              disabled={!result.cloud}
               options={context.frame.fields.map((field) => [
                 field,
                 context.modal ? "U · 振型" : fields[field][0],
@@ -191,9 +216,11 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
               set={(component) => change({ component })}
             />
           </Group>
-          <Group label="变形">
-            <div className={s.row}>
+          <Group
+            label="变形"
+            switchControl={
               <button
+                className={s.large}
                 disabled={!context.hasDisplacement}
                 aria-pressed={result.deform}
                 onClick={() => {
@@ -206,20 +233,21 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
                   else change({ deform: true });
                 }}
               >
-                <CAEIcon name="resultDeform" size={18} />
+                <CAEIcon name="resultDeform" size={28} />
                 变形
               </button>
-              <Select
-                label=""
-                name="变形比例模式"
-                value={result.scaleMode}
-                options={modes}
-                disabled={!deformReady}
-                set={(scaleMode) =>
-                  change({ scaleMode: scaleMode as ResultState["scaleMode"] })
-                }
-              />
-            </div>
+            }
+          >
+            <Select
+              label="比例"
+              name="变形比例模式"
+              value={result.scaleMode}
+              options={modes}
+              disabled={!deformReady}
+              set={(scaleMode) =>
+                change({ scaleMode: scaleMode as ResultState["scaleMode"] })
+              }
+            />
             <Numeric
               label="倍数"
               name="变形放大倍数"
@@ -258,28 +286,31 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
           </Group>
         </>
       )}
-      <Group label="结果剖切">
-        <div className={s.row}>
+      <Group
+        label="结果剖切"
+        switchControl={
           <button
+            className={s.large}
             aria-pressed={result.cut}
             onClick={() => change({ cut: !result.cut })}
           >
-            <CAEIcon name="resultCut" size={18} />
+            <CAEIcon name="resultCut" size={28} />
             剖切
           </button>
-          <Select
-            label=""
-            name="切面方向"
-            value={result.plane}
-            options={[
-              ["XY", "XY 平面"],
-              ["YZ", "YZ 平面"],
-              ["XZ", "XZ 平面"],
-            ]}
-            disabled={!result.cut}
-            set={(plane) => change({ plane: plane as ResultState["plane"] })}
-          />
-        </div>
+        }
+      >
+        <Select
+          label="方向"
+          name="切面方向"
+          value={result.plane}
+          options={[
+            ["XY", "XY 平面"],
+            ["YZ", "YZ 平面"],
+            ["XZ", "XZ 平面"],
+          ]}
+          disabled={!result.cut}
+          set={(plane) => change({ plane: plane as ResultState["plane"] })}
+        />
         <Numeric
           label="偏移"
           name="切面偏移百分比"
@@ -479,18 +510,21 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
         </span>
       </Group>
       <Group label="导出与报告">
-        <button onClick={() => setDetail("导出")}>
+        <button onClick={(event) => openDetail("导出", event.currentTarget)}>
           <CAEIcon name="resultExport" size={18} />
           导出
         </button>
-        <button onClick={() => setDetail("报告")}>
+        <button onClick={(event) => openDetail("报告", event.currentTarget)}>
           <CAEIcon name="resultReport" size={18} />
           报告
         </button>
       </Group>
       {!isTopology && (
         <Group label="自定义运算">
-          <button className={s.large} onClick={() => setDetail("自定义运算")}>
+          <button
+            className={s.large}
+            onClick={(event) => openDetail("自定义运算", event.currentTarget)}
+          >
             <CAEIcon name="resultFormula" size={28} />
             <span>
               自定义
@@ -524,19 +558,49 @@ export function ResultRibbon({ review }: { review: ResultReview }) {
       </Group>
       {detail && (
         <Dialog
-          title={detail}
-          subtitle="结果模块入口"
+          title={detail.title}
+          subtitle="会话内示意结果"
+          wide={detail.title === "目标历史" || detail.title === "约束历史"}
           onDismiss={() => setDetail(undefined)}
           footer={
             <button
               className={formStyles.primary}
-              onClick={() => setDetail(undefined)}
+              onClick={() => {
+                if (downloadFormat && detail.snapshot)
+                  downloadResult(detail.snapshot, downloadFormat);
+                setDetail(undefined);
+              }}
             >
-              知道了
+              {downloadFormat === "csv"
+                ? "下载 CSV"
+                : downloadFormat === "html"
+                  ? "下载 HTML 报告"
+                  : "关闭"}
             </button>
           }
         >
-          <p>{details[detail]}</p>
+          {detail.title === "目标历史" || detail.title === "约束历史" ? (
+            <TopologyHistory
+              kind={detail.title === "目标历史" ? "objective" : "constraint"}
+              topology={review.topology}
+            />
+          ) : detail.snapshot ? (
+            <>
+              <p>
+                {demoProvenance} · {detail.snapshot.dataset} ·{" "}
+                {detail.snapshot.layer} · {detail.snapshot.point}
+              </p>
+              <p>
+                {downloadFormat === "csv"
+                  ? `导出 ${detail.snapshot.cells.length} 个示意单元的 ${detail.snapshot.valueLabel}，并附当前结果上下文。`
+                  : downloadFormat === "html"
+                    ? "报告包含当前结果设置、示意网格统计与适用的历史记录。"
+                    : `当前为 ${detail.snapshot.field}，包含 ${detail.snapshot.cells.filter((cell) => cell.retained).length} 个通过材料显示筛选的示意单元。`}
+              </p>
+            </>
+          ) : (
+            <p>表达式语法、输入变量和校验规则待确认。</p>
+          )}
         </Dialog>
       )}
     </div>

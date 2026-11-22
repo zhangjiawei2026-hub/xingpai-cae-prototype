@@ -4,12 +4,8 @@ export const resultKinds = {
 } as const;
 export type ResultKind = keyof typeof resultKinds;
 
-export const topologyEvaluation = {
-  目标历史:
-    "用于查看目标函数随迭代变化的曲线和表格。当前示例没有目标历史数据。",
-  约束历史: "用于查看约束实际值、限制值和满足状态。当前示例没有约束历史数据。",
-  结果摘要: "用于查看体积、质量、目标变化和停止原因。当前示例没有摘要数据。",
-} as const;
+export type TopologyEvaluation = "目标历史" | "约束历史" | "结果摘要";
+export type TopologyHistoryKind = "objective" | "constraint";
 
 export const materialDisplays = [
   { id: "density", label: "密度云图", icon: "topologyDensity" },
@@ -44,6 +40,67 @@ export type TopologyResult = {
   display: MaterialDisplay;
   threshold: number;
 };
+
+// Review fixtures share the saved iteration indices of the corresponding model.
+const histories: Record<
+  TaskId,
+  Record<
+    string,
+    {
+      target: number;
+      limit: number;
+      objective: readonly number[];
+      constraint: readonly number[];
+    }
+  >
+> = {
+  complete: {
+    main: {
+      target: 0.54,
+      limit: 0.65,
+      objective: [1, 0.78, 0.64, 0.55],
+      constraint: [0.81, 0.7, 0.63, 0.61],
+    },
+    local: {
+      target: 0.6,
+      limit: 0.63,
+      objective: [1, 0.83, 0.71, 0.61],
+      constraint: [0.78, 0.68, 0.6, 0.59],
+    },
+  },
+  intermediate: {
+    main: {
+      target: 0.54,
+      limit: 0.65,
+      objective: [1, 0.86, 0.74],
+      constraint: [0.81, 0.74, 0.69],
+    },
+  },
+};
+
+export function topologyHistory(
+  state: TopologyResult,
+  kind: TopologyHistoryKind,
+) {
+  const task = topologyTasks[state.task];
+  const region = task.regions.find((item) => item.id === state.region);
+  const fixture = histories[state.task][state.region];
+  if (!region || !fixture) return null;
+  const objective = kind === "objective";
+  return {
+    task: task.label,
+    region: region.label,
+    seriesLabel: objective ? "归一化目标值" : "约束示意值",
+    referenceLabel: objective ? "目标参考值" : "约束上限",
+    reference: objective ? fixture.target : fixture.limit,
+    hasFinal: task.final !== null,
+    rows: task.iterations.map((iteration, index) => ({
+      iteration,
+      value: fixture[kind][index],
+      current: iteration === state.iteration,
+    })),
+  };
+}
 
 export function initialTopology(task: TaskId = "complete"): TopologyResult {
   const data = topologyTasks[task];

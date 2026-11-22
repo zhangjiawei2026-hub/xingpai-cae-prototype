@@ -4,13 +4,29 @@ import s from "./Results.module.css";
 export function Group({
   label,
   children,
+  switchControl,
 }: {
   label: string;
   children: ReactNode;
+  switchControl?: ReactNode;
 }) {
   return (
-    <section className={s.group} role="group" aria-label={label}>
-      <div className={s.controls}>{children}</div>
+    <section
+      className={s.group}
+      role="group"
+      aria-label={label}
+      data-switch-group={!!switchControl || undefined}
+    >
+      <div className={s.controls}>
+        {switchControl ? (
+          <div className={s.settingsColumns}>
+            {switchControl}
+            <div className={s.settingsRows}>{children}</div>
+          </div>
+        ) : (
+          children
+        )}
+      </div>
       <span className={s.caption} aria-hidden="true">
         {label}
       </span>

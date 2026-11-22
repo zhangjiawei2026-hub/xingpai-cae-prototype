@@ -300,3 +300,24 @@
 .icon .contourCool { fill: var(--cig-geo-r, var(--ci-geo-3)); stroke: var(--ci-geo-ink); }
 .icon .probePin, .icon .exportArrow { stroke: var(--ci-geo-ink); stroke-width: 1.8; }
 .icon .formulaMark { fill: var(--ci-geo-ink); font: italic 9.5px Georgia, serif; }
+
+.icon .blueFace {
+  fill: var(--cig-geo-t, var(--ci-geo-1));
+  stroke: var(--ci-geo-ink);
+}
+.icon .highlightFace {
+  fill: var(--ci-acc-2);
+  stroke: var(--ci-acc-ink);
+}
+.icon .highlightEdge {
+  stroke: var(--ci-acc-ink);
+  stroke-width: 1.8;
+}
+.icon .managerBadge {
+  fill: var(--ci-paper);
+  stroke: var(--ci-geo-ink);
+  stroke-width: 1;
+}
+.icon .managerObject :is(path, polygon, circle, rect) {
+  stroke-width: 0.8;
+}

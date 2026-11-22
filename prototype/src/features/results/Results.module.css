@@ -46,7 +46,6 @@
   padding: 3px 5px;
   text-align: center;
   color: var(--muted);
-  background: var(--paper);
   white-space: nowrap;
 }
 .row {
@@ -105,10 +104,10 @@
   background: var(--paper);
 }
 .ribbon button:hover:not(:disabled),
-.ribbon button[aria-pressed="true"] {
+.ribbon button[aria-pressed="true"]:not(:disabled) {
   background: var(--blue-soft);
   color: var(--blue);
-  border-color: var(--blue);
+  border-color: var(--selected-border);
 }
 .ribbon button:disabled {
   opacity: 0.55;
@@ -159,15 +158,54 @@
 .ribbon[data-result-kind="topology"] .group {
   flex-basis: auto;
 }
-.ribbon[data-result-kind="topology"] .group:first-child { flex-basis: 230px; }
-.ribbon[data-result-kind="topology"] .group:nth-child(3) { flex-basis: 140px; }
-.ribbon[data-result-kind="topology"] .group:nth-child(5) { flex-basis: 124px; }
+.ribbon[data-result-kind="topology"] .group:first-child {
+  flex-basis: 230px;
+}
+.ribbon[data-result-kind="topology"] .group:nth-child(3) {
+  flex-basis: 140px;
+}
+.ribbon[data-result-kind="topology"] .group:nth-child(5) {
+  flex-basis: 124px;
+}
 @media (max-width: 1160px) {
-  .ribbon .group { flex-grow: 0; }
-  .controls { min-height: 0; }
+  .ribbon .group {
+    flex-grow: 0;
+  }
+  .controls {
+    min-height: 0;
+  }
 }
 @media (max-width: 1120px) {
-  .layouts { grid-template-columns: repeat(4, 27px); padding: 2px 0; }
+  .layouts {
+    grid-template-columns: repeat(4, 27px);
+    padding: 2px 0;
+  }
+}
+.ribbon .group[data-switch-group] {
+  flex-basis: 184px;
+}
+.settingsColumns {
+  display: grid;
+  grid-template-columns: 49px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-height: 77px;
+}
+.settingsRows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.settingsColumns > button.large {
+  height: 64px;
+}
+.controls:has(.playback) {
+  justify-content: center;
+}
+.playback button {
+  height: 27px;
 }
 .topologySourceFields {
   display: grid;
@@ -181,17 +219,35 @@
   grid-area: 1 / 2 / span 3;
   gap: 3px;
 }
-.iterationButtons [data-backward] svg { transform: scaleX(-1); }
+.iterationButtons [data-backward] svg {
+  transform: scaleX(-1);
+}
 .topologyChoices {
   display: flex;
   gap: 4px;
   margin: auto 0;
 }
-.topologyChoices button { flex: 1 0 auto; min-width: 51px; }
-.threshold { margin: auto 0; }
-.threshold > .row { margin-bottom: 4px; }
-.threshold input[type="range"] { flex: 1; width: 0; margin: 0; accent-color: var(--blue); }
-.noDensity { position: absolute; color: var(--muted); pointer-events: none; }
+.topologyChoices button {
+  flex: 1 0 auto;
+  min-width: 51px;
+}
+.threshold {
+  margin: auto 0;
+}
+.threshold > .row {
+  margin-bottom: 4px;
+}
+.threshold input[type="range"] {
+  flex: 1;
+  width: 0;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.noDensity {
+  position: absolute;
+  color: var(--muted);
+  pointer-events: none;
+}
 
 .viewport {
   min-width: 0;
@@ -356,4 +412,110 @@
 }
 .iconSample[data-state="禁用"] > svg {
   opacity: 0.4;
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.history p,
+.historyFigure {
+  margin: 0;
+}
+
+.history p,
+.historyFigure figcaption {
+  color: var(--ink-secondary);
+}
+
+.historyFigure {
+  padding: 8px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.historyFigure svg {
+  display: block;
+  width: 100%;
+}
+
+.historyFigure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.historyFigure figcaption > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.historyGrid {
+  stroke: var(--line);
+}
+
+.historyTick {
+  fill: var(--ink-secondary);
+  font-size: 12px;
+}
+
+.historySeries {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+
+.historyPoint {
+  fill: var(--paper);
+  stroke: var(--blue);
+  stroke-width: 1.5;
+}
+
+.historyPoint[data-current] {
+  fill: var(--blue);
+}
+
+.historyReference {
+  stroke: var(--ci-acc-ink);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+
+.historySample,
+.historySampleReference {
+  width: 15px;
+  border-top: 2px solid var(--blue);
+}
+
+.historySampleReference {
+  border-top: 2px dashed var(--ci-acc-ink);
+}
+
+.historyTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.historyTable th,
+.historyTable td {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.historyTable thead {
+  background: var(--panel-soft);
+  color: var(--ink-secondary);
+}
+
+.historyTable tbody th {
+  font-weight: 500;
+}
+
+.historyTable tr[data-current] {
+  background: var(--blue-soft);
 }

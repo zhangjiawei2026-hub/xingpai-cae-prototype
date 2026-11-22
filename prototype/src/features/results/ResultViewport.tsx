@@ -1,7 +1,8 @@
 import { useId } from "react";
 import {
   currentResult,
-  fields,
+  resultGrid,
+  structuralDemoSampler,
   layouts,
   type ResultReview,
   type ResultState,
@@ -42,8 +43,8 @@ function ResultMesh({
   const scale = result.scaleMode === "manual" ? result.scale : 1;
   const power = 1.6 + result.frame * 0.3;
   const point = (column: number, row: number, original = false) => {
-    const u = column / 12;
-    const v = row / 4;
+    const u = column / resultGrid.columns;
+    const v = row / resultGrid.rows;
     const bend =
       !topology && !original && result.deform
         ? phase * scale * 28 * Math.pow(u, power)
@@ -115,10 +116,7 @@ function ResultMesh({
     );
   const low = result.range === "manual" ? result.minimum : 0;
   const high = result.range === "manual" ? result.maximum : 100;
-  const variables: readonly string[] = fields[result.field][1];
-  const fieldShift =
-    3 * (result.frame + Object.keys(fields).indexOf(result.field)) +
-    variables.indexOf(result.component) * 2;
+  const sample = structuralDemoSampler(result);
   return (
     <svg
       className={s.mesh}
@@ -143,54 +141,53 @@ function ResultMesh({
           <polygon points={side} fill="#829bb3" opacity={0.75} />
         )}
         <g stroke="#426786" strokeWidth={0.65}>
-          {Array.from({ length: 48 }, (_, index) => {
-            const column = Math.floor(index / 4);
-            const row = index % 4;
-            const density = topology ? demoDensity(column, row, topology) : 0;
-            if (topology && !showDensity(density, topology)) return null;
-            const demoValue =
-              column * 6 +
-              row * 4 +
-              fieldShift +
-              (result.harmonic ? phase * 6 : 0);
-            const band = Math.round(
-              Math.max(0, Math.min(1, (demoValue - low) / (high - low))) *
-                (colors.length - 1),
-            );
-            const lower = point(column, row + 1);
-            const upper = point(column + 1, row);
-            const fill = wire
-              ? "none"
-              : topology
-                ? topology.display === "density"
-                  ? colors[Math.round(density * (colors.length - 1))]
-                  : topology.display === "retained"
-                    ? "#8eb4a0"
-                    : "#dca182"
-                : result.cloud
-                  ? colors[band]
-                  : "#9ab1c7";
-            return (
-              <g key={index}>
-                <polygon
-                  data-result-face={index}
-                  data-density={topology ? density : undefined}
-                  points={poly([
-                    point(column, row),
-                    upper,
-                    point(column + 1, row + 1),
-                    lower,
-                  ])}
-                  fill={fill}
-                />
-                <polyline
-                  points={poly([lower, upper])}
-                  fill="none"
-                  opacity={0.48}
-                />
-              </g>
-            );
-          })}
+          {Array.from(
+            { length: resultGrid.columns * resultGrid.rows },
+            (_, index) => {
+              const column = Math.floor(index / resultGrid.rows);
+              const row = index % resultGrid.rows;
+              const density = topology ? demoDensity(column, row, topology) : 0;
+              if (topology && !showDensity(density, topology)) return null;
+              const demoValue = sample(column, row);
+              const band = Math.round(
+                Math.max(0, Math.min(1, (demoValue - low) / (high - low))) *
+                  (colors.length - 1),
+              );
+              const lower = point(column, row + 1);
+              const upper = point(column + 1, row);
+              const fill = wire
+                ? "none"
+                : topology
+                  ? topology.display === "density"
+                    ? colors[Math.round(density * (colors.length - 1))]
+                    : topology.display === "retained"
+                      ? "#8eb4a0"
+                      : "#dca182"
+                  : result.cloud
+                    ? colors[band]
+                    : "#9ab1c7";
+              return (
+                <g key={index}>
+                  <polygon
+                    data-result-face={index}
+                    data-density={topology ? density : undefined}
+                    points={poly([
+                      point(column, row),
+                      upper,
+                      point(column + 1, row + 1),
+                      lower,
+                    ])}
+                    fill={fill}
+                  />
+                  <polyline
+                    points={poly([lower, upper])}
+                    fill="none"
+                    opacity={0.48}
+                  />
+                </g>
+              );
+            },
+          )}
         </g>
         {!topology && (
           <polygon
@@ -231,8 +228,12 @@ export function ResultViewport({
   const task = topology ? topologyTasks[topology.task] : undefined;
   const hasDensityCells =
     !topology ||
-    Array.from({ length: 48 }, (_, index) =>
-      demoDensity(Math.floor(index / 4), index % 4, topology),
+    Array.from({ length: resultGrid.columns * resultGrid.rows }, (_, index) =>
+      demoDensity(
+        Math.floor(index / resultGrid.rows),
+        index % resultGrid.rows,
+        topology,
+      ),
     ).some((density) => showDensity(density, topology));
   const showLegend =
     result.legend && (topology ? topology.display === "density" : result.cloud);

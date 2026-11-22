@@ -6,7 +6,7 @@ import {
   iterationControls,
   materialDisplays,
   materialRule,
-  topologyEvaluation,
+  type TopologyEvaluation,
   topologyTasks,
 } from "./topologyResult";
 import s from "./Results.module.css";
@@ -89,7 +89,7 @@ export function TopologyGroups({
   onEvaluation,
 }: {
   review: ResultReview;
-  onEvaluation: (title: keyof typeof topologyEvaluation) => void;
+  onEvaluation: (title: TopologyEvaluation, trigger: HTMLButtonElement) => void;
 }) {
   const { topology, setTopology, setFeedback } = review;
   const task = topologyTasks[topology.task];
@@ -173,7 +173,7 @@ export function TopologyGroups({
             <button
               key={label}
               className={s.large}
-              onClick={() => onEvaluation(label)}
+              onClick={(event) => onEvaluation(label, event.currentTarget)}
             >
               <CAEIcon name={icon} size={28} />
               {label}

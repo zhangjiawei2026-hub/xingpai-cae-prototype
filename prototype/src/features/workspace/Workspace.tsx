@@ -25,6 +25,7 @@ import type { WorkspaceCommand, CommandGroup, Menu } from "./workspaceCommands";
 import { CAEIcon, type CAEIconName } from "../../components/CAEIcon";
 import type { Command } from "../../types/domain";
 import { Ribbon } from "../ribbon/Ribbon";
+import { objectCommands } from "../ribbon/modelingRibbon";
 import { ResultIconReview } from "../results/ResultIconReview";
 import { ResultRibbon } from "../results/ResultRibbon";
 import { ResultViewport } from "../results/ResultViewport";
@@ -38,7 +39,7 @@ import { StepDialog } from "../analysis-step/StepDialog";
 import { DomainDialog } from "../design-domain/DomainDialog";
 import { Dialog, formStyles } from "../../components/Dialog";
 import s from "./Workspace.module.css";
-import { LoadDialog, type LoadDraft } from "../load/LoadDialog";
+import { LoadDialog } from "../load/LoadDialog";
 import { workspaceContext } from "./context";
 function Help({ close }: { close: () => void }) {
   return (
@@ -95,8 +96,6 @@ export function Workspace() {
       : review.result.cloud;
   const exitResultProbe = review.exitProbe;
   const [treeView, setTreeView] = useState(initialTreeView);
-  const [loadOpen, setLoadOpen] = useState(false);
-  const [loads, setLoads] = useState<Record<string, LoadDraft>>({});
   const [aiVisible, setAiVisible] = useState(false);
   const [aiDrafts, setAiDrafts] = useState<Record<string, string>>({});
   const [resetPending, setResetPending] = useState(false);
@@ -166,15 +165,6 @@ export function Workspace() {
   const canChangeCamera = !resultModule && state.model !== "Model-Empty";
   const unavailableCamera = resultModule ? cameraReason : "当前模型没有部件";
   const canEditModel = canChangeCamera && !state.command;
-  const model = state.models[state.model];
-  const editCommands = [
-    { objects: model.sets, command: "nodeSet" },
-    { objects: model.steps, command: "step" },
-    { objects: model.domains, command: "domain" },
-  ] as const;
-  const edit = editCommands.find(({ objects }) =>
-    objects.some(({ id }) => id === state.selectedTree),
-  );
   const open = (command: Command) => dispatch({ type: "open", command });
   const toggleTree = () => setTreeVisible(!treeVisible);
   const toggleLog = () => setLogVisible(!logVisible);
@@ -300,15 +290,15 @@ export function Workspace() {
     ],
   };
   const createCommands = [
-    { label: "创建节点集合", command: "nodeSet", icon: "nodes" },
-    { label: "创建分析步", command: "step", icon: "step" },
-    { label: "创建设计域", command: "domain", icon: "domain" },
-  ] as const;
+    objectCommands.nodeSet,
+    objectCommands.step,
+    objectCommands.domain,
+  ];
   const create: CommandGroup = {
     label: "创建对象",
     commands: createCommands.map(({ label, command, icon }) => ({
       label,
-      icon: <CAEIcon name={icon} size={20} badge="add" />,
+      icon: <CAEIcon name={icon} size={20} />,
       run: canEditModel ? () => open(command) : undefined,
       unavailable: resultModule
         ? modelOnlyReason
@@ -405,24 +395,7 @@ export function Workspace() {
       groups: [
         {
           label: "编辑操作",
-          commands: [
-            ...historyCommands,
-            {
-              label: "编辑选中对象",
-              run:
-                canEditModel && edit
-                  ? () =>
-                      dispatch({
-                        type: "open",
-                        command: edit.command,
-                        id: state.selectedTree,
-                      })
-                  : undefined,
-              unavailable: resultModule
-                ? modelOnlyReason
-                : "请先选中可编辑的模型对象",
-            },
-          ],
+          commands: historyCommands,
         },
       ],
     },
@@ -516,16 +489,7 @@ export function Workspace() {
       {resultModule ? (
         <ResultRibbon review={review} />
       ) : (
-        <Ribbon
-          onLoad={() => setLoadOpen(true)}
-          onOpenResults={openResults}
-          onFit={() => viewAction("fit")}
-          onIso={() => viewAction("iso")}
-          onToggleTree={() => setTreeVisible(!treeVisible)}
-          onToggleLog={() => setLogVisible(!logVisible)}
-          treeVisible={treeVisible}
-          logVisible={logVisible}
-        />
+        <Ribbon onOpenResults={openResults} />
       )}
       <QuickToolbar groups={quickGroups} result={resultModule} />
       <div className={s.contextbar} data-testid="workspace-context">
@@ -680,7 +644,7 @@ export function Workspace() {
       {state.command === "nodeSet" && <NodeSetDialog />}
       {state.command === "step" && <StepDialog />}
       {state.command === "domain" && <DomainDialog />}
-      {loadOpen && <LoadDialog initial={loads[state.model]} close={() => setLoadOpen(false)} save={value => { setLoads({ ...loads, [state.model]: value }); setLoadOpen(false); dispatch({ type: "notice", value: `[演示] 已保存载荷草稿 ${value.name}，仅本次会话有效` }); }} />}
+      {state.command === "load" && <LoadDialog />}
       {help && <Help close={() => setHelp(false)} />}
       {resetPending && (
         <Dialog
@@ -696,7 +660,6 @@ export function Workspace() {
                 className={formStyles.primary}
                 onClick={() => {
                   dispatch({ type: "reset" });
-                  setLoads({});
                   review.reset();
                   setResultWire(false);
                   viewport.current?.orient("iso");

@@ -145,6 +145,20 @@ export function currentResult(state: ResultState) {
       : !modal && step.frames.length > 1,
   };
 }
+export const resultGrid = { columns: 12, rows: 4 } as const;
+
+export function structuralDemoSampler(result: ResultState) {
+  const components: readonly string[] = fields[result.field][1];
+  const shift =
+    3 * (result.frame + Object.keys(fields).indexOf(result.field)) +
+    components.indexOf(result.component) * 2;
+  const amplitude = result.harmonic
+    ? Math.sin((result.phase * Math.PI) / 180) * 6
+    : 0;
+  return (column: number, row: number) =>
+    column * 6 + row * 4 + shift + amplitude;
+}
+
 export function selectContext(
   state: ResultState,
   changes: Partial<Pick<ResultState, "dataset" | "step" | "frame" | "field">>,

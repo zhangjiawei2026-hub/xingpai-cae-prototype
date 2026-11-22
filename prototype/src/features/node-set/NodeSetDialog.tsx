@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import { MousePointer2, List } from "lucide-react";
 import { useStore } from "../../app/Store";
 import { Dialog, FormRow, formStyles as s } from "../../components/Dialog";
+import { demoNodeSetOwners } from "../../types/domain";
 export function NodeSetDialog() {
   const { state, dispatch } = useStore();
   const model = state.models[state.model];
   const existing = model.sets.find((v) => v.id === state.editingId);
+  const ownerId = state.nodeSetOwnerId;
+  const ownerLabel = ownerId ? demoNodeSetOwners[ownerId].label : "模型级";
+  const scopedSets = model.sets.filter((set) => set.ownerId === ownerId);
   const [name, setName] = useState(
-      existing?.name ?? `Nset-${model.sets.length + 1}`,
+      existing?.name ?? `Nset-${scopedSets.length + 1}`,
     ),
     [nodes, setNodes] = useState<number[]>(existing?.nodes ?? []),
     [error, setError] = useState("");
@@ -21,11 +25,11 @@ export function NodeSetDialog() {
   const save = () => {
     if (!name.trim()) return setError("请输入集合名称。");
     if (
-      model.sets.some(
+      scopedSets.some(
         (set) => set.id !== existing?.id && set.name === name.trim(),
       )
     )
-      return setError("本演示中集合名称需唯一，请修改名称。");
+      return setError("同一归属内的集合名称需唯一，请修改名称。");
     if (!nodes.length)
       return setError("请先拾取至少一个演示节点，或从已有集合读取。");
     dispatch({
@@ -57,6 +61,14 @@ export function NodeSetDialog() {
           aria-label="集合名称"
           value={name}
           onChange={(e) => setName(e.target.value)}
+        />
+      </FormRow>
+      <FormRow label="集合归属">
+        <input
+          aria-label="节点集合归属"
+          value={ownerLabel}
+          readOnly
+          tabIndex={-1}
         />
       </FormRow>
       <fieldset className={s.group}>
@@ -111,6 +123,7 @@ export function NodeSetDialog() {
               }}
             >
               {set.name} ({set.nodes.length} 个节点)
+              {set.ownerId && ` · ${demoNodeSetOwners[set.ownerId].label}`}
             </button>
           ))}
         <p className={s.hint}>
@@ -118,7 +131,7 @@ export function NodeSetDialog() {
         </p>
       </fieldset>
       <p className={s.hint}>
-        演示提交要求：名称唯一、至少选择一个节点。真实产品规则待研发确认。
+        演示提交要求：同一归属内名称唯一、至少选择一个节点。部件和装配共用当前演示节点。
       </p>
     </Dialog>
   );
