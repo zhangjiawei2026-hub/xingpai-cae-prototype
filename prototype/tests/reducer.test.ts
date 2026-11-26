@@ -96,6 +96,24 @@ describe("工作区状态边界", () => {
 });
 
 describe("已有对象编辑", () => {
+  it("载荷草稿可从树按 ID 编辑、取消和更新，且按模型隔离", () => {
+    const initial = initialState();
+    const creation = reducer(initial, { type: "open", command: "load" });
+    const draft = {
+      id: "load-1", name: "Review-load", stepId: "", region: "fixture",
+      cf1: "12.5", cf2: "", cf3: "", follow: false,
+    };
+    const saved = reducer(creation, { type: "saveLoad", value: draft });
+    expect(saved.module).toBe("Load");
+    expect(saved.command).toBeNull();
+    expect(saved.selectedTree).toBe(draft.id);
+    expect(saved.models["Model-Empty"].loads).toBeUndefined();
+    const editing = reducer(saved, { type: "open", command: "load", id: draft.id });
+    expect(reducer(editing, { type: "close" }).models).toBe(saved.models);
+    const updated = { ...draft, cf1: "20" };
+    expect(reducer(editing, { type: "saveLoad", value: updated }).models["Model-1"].loads).toEqual([updated]);
+    expect(reducer(saved, { type: "open", command: "load", id: "stale" })).toBe(saved);
+  });
   it("取消保留原对象，保存按 ID 替换且不新增", () => {
     const original = initialState();
     const editing = reducer(original, {
@@ -125,6 +143,69 @@ describe("已有对象编辑", () => {
       id: "fixture",
     });
     expect(reducer(editing, add)).toBe(editing);
+  });
+});
+
+describe("节点集合归属", () => {
+  const value = (id: string, name = "Shared-name") => ({
+    id,
+    name,
+    nodes: [1, 2],
+  });
+
+  it("部件与装配可保存同名集合，同一归属的名称和同一模型的 ID 保持唯一", () => {
+    const part = reducer(initialState(), {
+      type: "open",
+      command: "nodeSet",
+      nodeSetOwnerId: "part",
+    });
+    expect(part.module).toBe("Part");
+    const partSaved = reducer(part, { type: "addSet", value: value("part-set") });
+    const assembly = reducer(partSaved, {
+      type: "open",
+      command: "nodeSet",
+      nodeSetOwnerId: "instance",
+    });
+    expect(assembly.module).toBe("Assembly");
+    expect(reducer(assembly, { type: "addSet", value: value("part-set") })).toBe(assembly);
+    const saved = reducer(assembly, { type: "addSet", value: value("instance-set") });
+    expect(saved.models["Model-1"].sets).toEqual([
+      initialState().models["Model-1"].sets[0],
+      { ...value("part-set"), ownerId: "part" },
+      { ...value("instance-set"), ownerId: "instance" },
+    ]);
+    expect(saved.nodeSetOwnerId).toBeUndefined();
+    const duplicate = reducer(saved, {
+      type: "open",
+      command: "nodeSet",
+      nodeSetOwnerId: "instance",
+    });
+    expect(reducer(duplicate, { type: "addSet", value: value("duplicate") })).toBe(duplicate);
+  });
+
+  it("从树编辑保留已存归属，旧集合和全局入口保持模型级", () => {
+    const scoped = reducer(
+      reducer(initialState(), { type: "open", command: "nodeSet", nodeSetOwnerId: "part" }),
+      { type: "addSet", value: value("owned") },
+    );
+    const otherModule = reducer(scoped, { type: "module", value: "Assembly" });
+    const edit = reducer(otherModule, { type: "open", command: "nodeSet", id: "owned" });
+    expect(edit.module).toBe("Part");
+    expect(edit.nodeSetOwnerId).toBe("part");
+    const canceled = reducer(edit, { type: "close" });
+    expect(canceled.models).toBe(scoped.models);
+    expect(canceled.nodeSetOwnerId).toBeUndefined();
+    const renamed = reducer(edit, { type: "addSet", value: value("owned", "Renamed") });
+    expect(renamed.models["Model-1"].sets[1]).toEqual({
+      ...value("owned", "Renamed"),
+      ownerId: "part",
+    });
+    const legacy = reducer(otherModule, { type: "open", command: "nodeSet", id: "fixture" });
+    expect(legacy.nodeSetOwnerId).toBeUndefined();
+    const model = reducer(otherModule, { type: "open", command: "nodeSet" });
+    expect(model.module).toBe("Mesh");
+    const modelSaved = reducer(model, { type: "addSet", value: value("model-set") });
+    expect(modelSaved.models["Model-1"].sets[2]).toEqual(value("model-set"));
   });
 });
 
