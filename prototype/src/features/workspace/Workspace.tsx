@@ -557,7 +557,7 @@ export function Workspace() {
         </div>
         {resultModule && <ResultIconReview />}
         <button
-          className={s.iconButton}
+          className={`${s.iconButton} ${s.aiToggle}`}
           aria-pressed={aiVisible}
           onClick={() => setAiVisible(!aiVisible)}
         >
