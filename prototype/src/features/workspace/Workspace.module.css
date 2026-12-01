@@ -74,57 +74,105 @@
   font-size: 11px;
 }
 .menubar > button,
-.fileMenu summary {
-  padding: 4px 10px;
-  border: 0;
-  background: none;
-  color: var(--ink-secondary);
-}
-.menubar > button:hover {
-  background: var(--blue-soft);
-}
-.fileMenu {
-  position: relative;
-}
-.fileMenu summary {
+.menuTrigger {
   display: inline-flex;
   align-items: center;
   gap: var(--menu-caret-gap);
-  cursor: pointer;
-  list-style: none;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--ink-secondary);
+  white-space: nowrap;
 }
-.fileMenu summary:hover,
-.fileMenu[open] summary {
+.menubar > button:hover:not(:disabled),
+.menuTrigger:hover:not(:disabled),
+.menuTrigger[aria-expanded="true"] {
   background: var(--blue-soft);
 }
-.fileMenu summary::-webkit-details-marker {
-  display: none;
+.mainMenu {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
-.fileMenu summary svg {
-  margin: 0;
+.menuSlot {
+  position: relative;
 }
-.fileMenu > div {
+.menuPopup {
   position: absolute;
   z-index: var(--z-menu);
-  top: 25px;
+  top: calc(100% + 2px);
   left: 0;
-  width: 188px;
+  width: 234px;
+  max-height: min(480px, 75dvh);
+  overflow: auto;
   padding: 5px;
   background: var(--paper);
   border: 1px solid var(--line);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--view-grid) 14.9%, transparent);
   border-radius: 4px;
 }
-.fileMenu > div button {
+.menuPopup[data-wide]:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2px 8px;
+  width: min(448px, 64vw);
+}
+.menuPopup > div {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.menuPopup > div:last-child {
+  border-bottom: 0;
+}
+.menuGroupLabel {
   display: block;
+  padding: 3px 7px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.menuPopup button {
+  display: flex;
+  gap: 5px;
+  align-items: center;
   text-align: left;
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
   background: none;
   width: 100%;
-  padding: 9px;
+  min-height: 27px;
+  padding: 4px 6px;
+  color: var(--ink);
 }
-.fileMenu > div button:hover:not(:disabled) {
+.menuPopup button:disabled {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.menuPopup button small {
+  margin-left: auto;
+  font-size: 10px;
+  text-align: end;
+  color: var(--muted);
+}
+.menuPopup button svg {
+  flex-shrink: 0;
+}
+.menuPopup button[aria-checked="true"] {
+  color: var(--blue);
+  border-color: var(--line);
+}
+.menuPopup button:hover:not(:disabled) {
   background: var(--blue-soft);
+}
+.modelViewport:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.modelViewport > section {
+  flex: 1;
 }
 .menuDivider {
   height: 12px;
@@ -212,133 +260,138 @@
   --ci-badge-ring: #f8fafc;
   display: flex;
   align-items: stretch;
-  flex-shrink: 0;
-  height: 72px;
+  flex: 0 0 88px;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  background: #f6f8fb;
+  background: var(--surface);
   border-bottom: 1px solid var(--nav-line);
   padding: 4px 8px 4px 10px;
 }
 .ribbonGroup {
   display: flex;
   flex-direction: column;
-  position: relative;
-  padding: 0 8px;
   flex-shrink: 0;
+  padding: 0 8px;
+  border-inline-end: 1px solid var(--line);
 }
+.ribbonGroup:first-child { padding-inline-start: 0; }
+.ribbonGroup:last-child { border-inline-end: 0; }
 .ribbonGroup::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: var(--control-border);
+  content: attr(aria-label);
+  text-align: center;
+  flex: 0 0 17px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 17px;
 }
-.ribbonGroup:first-child {
-  padding-left: 0;
+.ribbonItems, .largeColumn, .smallCommands {
+  display: flex;
+  gap: 2px;
 }
 .ribbonItems {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
+  flex: 1 1 0;
+  align-items: center;
 }
 .largeCommand {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 3px;
-  padding: 5px 6px 3px;
-  min-width: 52px;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  position: relative;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    box-shadow 120ms ease;
-}
-.largeCommand > svg {
-  transition: transform 160ms ease;
-}
-.largeCommand:hover:not(:disabled) {
-  border-color: var(--selected-border);
-  background: var(--blue-soft);
-}
-.largeCommand:active:not(:disabled) {
-  background: var(--blue-soft);
-  box-shadow: none;
-}
-.splitLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-.smallCommands {
-  display: flex;
-  flex-direction: column;
   justify-content: center;
-  gap: 1px;
-}
-.smallCommands button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 25px;
-  padding: 2px 8px 2px 5px;
+  gap: 4px;
+  min-height: 52px;
+  min-width: 52px;
+  padding: 3px 6px;
+  background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
-  background: none;
+  border-radius: var(--radius);
   color: var(--ink-secondary);
-  white-space: nowrap;
   font-size: 11px;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+  line-height: 1.3;
+  white-space: nowrap;
 }
-.caret {
-  margin-left: 4px;
-  color: var(--ink-soft);
-}
-.smallCommands button[aria-pressed="true"] {
-  background: var(--blue-soft);
-}
-.smallCommands button:hover:not(:disabled) {
-  background: var(--blue-soft);
+.largeCommand:not(:disabled):is(:hover, :active) {
   border-color: var(--selected-border);
+  background: var(--blue-soft);
 }
-.ribbon button:disabled {
-  opacity: 1;
-  color: var(--ink-faint);
-}
-.ribbon button:disabled > svg {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-/* Not in this prototype: full-colour but marked aria-disabled; click explains why. */
-.ribbon button[data-pending]:not(:disabled) {
-  cursor: help;
+.largeCommand:disabled {
   color: var(--ink-secondary);
+  cursor: default;
 }
-.ribbon button[data-pending]:not(:disabled):hover {
-  background: var(--blue-soft);
-  border-color: var(--selected-border);
-  box-shadow: none;
+.largeCommand:disabled > svg {
+  opacity: .64;
 }
-.ribbon button[data-pending]:not(:disabled):hover > svg {
-  transform: none;
+.largeCommand[data-reference]:disabled {
+  color: var(--ink-control);
+  opacity: 1;
 }
-.demoCommands::after {
+.largeCommand[data-reference]:disabled > svg {
+  opacity: 1;
+}
+.ribbonOverflow {
   display: none;
+}
+.ribbonOverflow::after {
+  content: none;
+}
+.ribbonOverflowPanel {
+  width: 230px;
+  max-height: min(360px, 60vh);
+  overflow: auto;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px #263c5525;
+}
+.ribbonOverflowPanel div > span {
+  display: block;
+  padding: 4px 6px 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ribbonOverflowPanel .largeCommand {
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 28px;
+  width: 100%;
+}
+@media (max-width: 1320px) {
+  .smallCommands {
+    height: 60px;
+    display: grid;
+    align-content: center;
+    grid-auto-rows: 20px;
+    gap: 0;
+  }
+  .smallCommands[data-count="2"] {
+    grid-auto-rows: 26px;
+  }
+  .smallCommands .largeCommand {
+    min-height: 0;
+    min-width: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding-block: 0;
+    text-align: left;
+  }
+  .smallCommands svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 1160px) {
+  .ribbonGroup[data-overflow] {
+    display: none;
+  }
+  .ribbonOverflow {
+    display: flex;
+    justify-content: center;
+  }
 }
 .contextbar {
   height: 40px;
@@ -442,7 +495,11 @@
   padding: 0 4px;
   flex-shrink: 0;
 }
-.treeTabs > button {
+.treeTabList {
+  display: flex;
+  align-items: stretch;
+}
+.treeTabList > button {
   border: 0;
   border-bottom: var(--tab-underline) solid transparent;
   background: none;
@@ -450,21 +507,18 @@
   padding: 0 var(--tab-pad);
   font-size: 12px;
 }
-.treeTabs > button:hover {
+.treeTabList > button:hover, .treeTabs .iconButton:hover {
   background: var(--surface);
 }
-.treeTabs > button[aria-selected="true"] {
+.treeTabList > button[aria-selected="true"] {
   color: var(--blue);
   font-weight: 600;
   border-bottom-color: var(--blue);
 }
-.treeTabs span {
-  font-size: 9px;
-  color: var(--ink-soft);
-  margin-left: 4px;
-}
 .treeTabs .iconButton {
-  margin-left: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--tab-pad);
   color: var(--ink-soft);
 }
 .treeContent {
@@ -852,9 +906,6 @@
   .log {
     height: 95px;
   }
-  .ribbon {
-    height: 68px;
-  }
   .largeCommand {
     padding-top: 4px;
     gap: 2px;
@@ -865,20 +916,6 @@
   .treeChild {
     height: 25px;
   }
-}
-.commandDropdown {
-  width: 16px;
-  height: 48px;
-  align-self: center;
-  border: 1px solid transparent;
-  background: none;
-  color: var(--ink-soft);
-  border-radius: 4px;
-  padding: 0;
-}
-.commandDropdown:hover {
-  border-color: var(--selected-border);
-  background: var(--blue-soft);
 }
 .domainChildren {
   padding-left: 16px;
@@ -1011,6 +1048,7 @@
 }
 .quickGroup {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 3px;
 }
@@ -1051,8 +1089,6 @@
 .projectSwitch, .contextbar { --select-height: 25px; --select-font-size: 11px; }
 .projectSwitch { --select-min-width: 145px; }
 .menuSession { margin-left: 16px; }
-.ribbon { height: 88px; }
-.ribbonGroup::before { content: attr(aria-label); order: 2; height: 17px; text-align: center; color: var(--muted); font-size: 10px; line-height: 17px; }
 .contextbar { height: 33px; }
 .modules { flex: 0 1 auto; padding-inline: 8px; }
 .modules button { padding-inline: 13px; font-size: 12px; }
@@ -1062,7 +1098,7 @@
 .treeHeading { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 10px; background: var(--panel-soft); border-bottom: 1px solid var(--line); font-size: 11px; }
 .treeHeading select { max-width: 108px; }
 .treeHeading { --select-height: 22px; --select-font-size: 11px; }
-.treeStyleSelect { margin-left: auto; max-width: 98px; --select-height: 23px; --select-font-size: 11px; }
+.treeStyleSelect { align-self: center; margin-left: auto; max-width: 98px; --select-height: 23px; --select-font-size: 11px; }
 /* Mechanical screenshot's visual grammar; original CAE object hierarchy remains. */
 .sidebar[data-tree-style="compact"] .treeRow { height: var(--tree-outline-row-height); padding-left: 12px; }
 .sidebar[data-tree-style="compact"] .treeChild { height: var(--tree-outline-row-height); padding-left: 49px; font-family: inherit; font-size: 11px; color: var(--ink-control); }
@@ -1083,9 +1119,6 @@
 .center[data-log-side="right"] > .log { width: 260px; height: auto; resize: horizontal; overflow: auto; }
 .log { resize: vertical; overflow: auto; min-height: 85px; max-height: 45vh; }
 
-.moduleBar > .fileMenu { align-self: stretch; flex-shrink: 0; margin-left: 10px; }
-.moduleBar > .fileMenu summary { height: 100%; padding-inline: 14px; color: var(--blue); }
-.moduleBar > .fileMenu > div { top: 100%; }
 
 /* Tabs: hairline is inset on the strip (survives overflow-y:hidden); selected paper fill covers it. */
 .moduleBar[data-module-style="tabs"] {
@@ -1122,10 +1155,7 @@
   background: var(--paper);
   border-top: 0;
 }
-/* fileMenu / styleCompare also sit on the strip — keep their bottom seam */
-.moduleBar[data-module-style="tabs"] > .fileMenu,
+/* styleCompare sits on the strip — keep its bottom seam. */
 .moduleBar[data-module-style="tabs"] > .styleCompare {
   box-shadow: inset 0 -1px 0 var(--selected-border);
 }
-
-.fileMenu > div hr { border: 0; border-top: 1px solid var(--line); margin: 4px; }

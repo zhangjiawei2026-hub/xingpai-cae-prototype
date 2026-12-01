@@ -7,22 +7,22 @@ import {
   Trash2,
   Unplug,
 } from "lucide-react";
-import { CAEIcon } from "../../components/CAEIcon";
+import { CAEIcon, type CAEIconName } from "../../components/CAEIcon";
 import s from "./AiPanel.module.css";
 
-const suggestions = [
+const suggestions: { icon: CAEIconName; label: string; prompt: string }[] = [
   {
-    icon: "nodes" as const,
+    icon: "nodes",
     label: "节点集合",
     prompt: "如何创建节点集合并检查选择结果？",
   },
   {
-    icon: "step" as const,
+    icon: "step",
     label: "分析步设置",
     prompt: "创建分析步时，需要确认哪些设置？",
   },
   {
-    icon: "load" as const,
+    icon: "load",
     label: "载荷与约束",
     prompt: "施加载荷前，需要检查哪些模型条件？",
   },

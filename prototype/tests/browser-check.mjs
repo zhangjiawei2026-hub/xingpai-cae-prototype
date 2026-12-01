@@ -1,6 +1,6 @@
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -50,7 +50,8 @@ try {
     await pause(200);
   }
   browser = await chromium.launch({
-    channel: process.env.CAE_BROWSER === "chromium" ? undefined : "chrome",
+    channel: process.env.CAE_BROWSER === "chromium" || process.env.CAE_BROWSER_EXECUTABLE ? undefined : "chrome",
+    executablePath: process.env.CAE_BROWSER_EXECUTABLE,
     headless: true,
     args: ["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader"],
   });
@@ -70,7 +71,7 @@ try {
   const button = (name) =>
     ["节点集合", "分析步", "设计域", "模型树", "信息窗口"].includes(name)
       ? page
-          .getByLabel("Ribbon 功能区")
+          .getByRole("toolbar", { name: "常用工具栏" })
           .getByRole("button", { name, exact: true })
       : ["创建分析步", "创建设计域"].includes(name)
         ? page
@@ -81,9 +82,58 @@ try {
           : page.getByRole("button", { name, exact: true });
   const field = (name) => page.getByRole("textbox", { name, exact: true });
   const dialog = () => page.locator("dialog[open]");
+  const modeling = () => page.getByLabel("Ribbon 功能区", { exact: true });
+  const editTreeObject = async (name) => {
+    await page.getByRole("treeitem", { name, exact: true }).click({ button: "right" });
+    await page.getByRole("menu", { name: "对象操作" }).getByRole("menuitem", { name: "编辑", exact: true }).click();
+  };
+  const newLoad = () => modeling().getByRole("button", { name: "集中力", exact: true });
   const shot = (name) =>
     page.screenshot({ path: path.join(artifactDir, name + ".png") });
   await page.goto(baseURL);
+  await check("客户复核：两种结果分组换行、Esc 与全局工具", async () => {
+    const navigation = page.getByRole("navigation", { name: "分析模块" });
+    const menu = page.getByRole("navigation", { name: "主菜单" });
+    const commonGroups = ["文件", "编辑", "视图导航", "标准视图", "显示方式", "测量"];
+    const toolbarGroups = (name) => page.getByRole("toolbar", { name, exact: true })
+      .locator(":scope > [role=group]").evaluateAll((groups) =>
+        groups.slice(0, 6).map((group) => group.getAttribute("aria-label")),
+      );
+    assert.deepEqual(await toolbarGroups("常用工具栏"), commonGroups);
+    const fileLeft = (await menu.getByRole("button", { name: "文件", exact: true }).boundingBox()).x;
+
+    try {
+      await page.setViewportSize({ width: 1090, height: 860 });
+      await navigation.getByRole("button", { name: "结果", exact: true }).click();
+      assert.deepEqual(await toolbarGroups("结果常用工具栏"), commonGroups);
+      assert.equal((await menu.getByRole("button", { name: "文件", exact: true }).boundingBox()).x, fileLeft);
+      const ribbon = page.getByLabel("结果 Ribbon 功能区", { exact: true });
+      const type = ribbon.getByRole("combobox", { name: "结果类型" });
+      const assertWrapped = async () => {
+        assert(await ribbon.evaluate((element) => {
+          const bounds = element.getBoundingClientRect();
+          const groups = [...element.querySelectorAll(":scope > [role=group]")];
+          return element.scrollWidth <= element.clientWidth &&
+            new Set(groups.map((group) => group.getBoundingClientRect().top)).size > 1 &&
+            groups.every((group) => group.getBoundingClientRect().right <= bounds.right + 1);
+        }));
+      };
+      await assertWrapped();
+      await ribbon.getByRole("button", { name: "播放动画", exact: true }).click();
+      const probe = ribbon.getByRole("button", { name: "结果探针", exact: true });
+      await probe.click();
+      await probe.press("Escape");
+      await expect(probe).toHaveAttribute("aria-pressed", "false");
+      await expect(ribbon.getByRole("button", { name: "暂停动画", exact: true })).toBeVisible();
+      await type.selectOption("topology");
+      await assertWrapped();
+      await ribbon.getByRole("button", { name: "四窗口", exact: true }).click();
+      await expect(page.getByRole("region", { name: "结果视图 4" })).toBeVisible();
+    } finally {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.reload();
+    }
+  });
   await check("主界面与 WebGL 初始化", async () => {
     await expect(
       page.getByRole("heading", { name: "当前模型没有部件" }),
@@ -112,16 +162,154 @@ try {
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   });
-  await check("Ribbon 下拉命令菜单与取消", async () => {
-    await button("创建命令下拉菜单").click();
-    await expect(
-      page.getByRole("menu", { name: "Ribbon 创建命令" }),
-    ).toBeVisible();
-    await page
-      .getByRole("menuitem", { name: "创建节点集合", exact: true })
-      .click();
+  await check("11 月评审：对象命名、管理器和窄窗低频命令", async () => {
+    const navigation = page.getByRole("navigation", { name: "分析模块" });
+    await navigation.getByRole("button", { name: "部件", exact: true }).click();
+    const manager = modeling().getByRole("button", { name: "部件管理器", exact: true });
+    await expect(manager).toBeDisabled();
+    await expect(manager.locator("svg[data-manager]")).toHaveAttribute("width", "32");
+    await expect(manager).toHaveCSS("opacity", "1");
+    await expect(manager.locator("svg[data-manager]")).toHaveCSS("opacity", "1");
+    const model = page.getByRole("combobox", { name: "当前模型", exact: true });
+    await model.selectOption("Model-Empty");
+    await expect(manager).toHaveCSS("opacity", "0.38");
+    await expect(modeling().getByRole("button", { name: "节点集合", exact: true })).toBeDisabled();
+    await model.selectOption("Model-1");
+    await expect(modeling().getByRole("button", { name: "创建部件", exact: true })).toHaveCount(0);
+    await expect(modeling().getByRole("group", { name: "工作区", exact: true })).toHaveCount(0);
+    await page.setViewportSize({ width: 1090, height: 860 });
+    await expect(modeling().getByRole("button", { name: "中面抽取", exact: true })).toBeVisible();
+    await modeling().getByRole("button", { name: "更多模块命令", exact: true }).click();
+    await expect(modeling().getByRole("button", { name: "节点局部坐标系", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(modeling().getByRole("button", { name: "节点局部坐标系", exact: true })).toHaveCount(0);
+    await shot("nov19-modeling-1090");
+    await navigation.getByRole("button", { name: "网格", exact: true }).click();
+    await modeling().getByRole("button", { name: "节点集合", exact: true }).click();
     await expect(dialog()).toBeVisible();
     await button("取消").click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+  });
+  await check("11 月评审：云图、变形与剖切开关及拓扑结果保留", async () => {
+    const navigation = page.getByRole("navigation", { name: "分析模块" });
+    await navigation.getByRole("button", { name: "结果", exact: true }).click();
+    const ribbon = page.getByLabel("结果 Ribbon 功能区", { exact: true });
+    const cloud = ribbon.getByRole("button", { name: "云图", exact: true });
+    const variable = ribbon.getByRole("combobox", { name: "结果变量" });
+    if (await cloud.getAttribute("aria-pressed") === "false") await cloud.click();
+    await expect(variable).toBeEnabled();
+    await cloud.click();
+    await expect(variable).toBeDisabled();
+    await cloud.click();
+    const deform = ribbon.getByRole("button", { name: "变形", exact: true });
+    if (await deform.getAttribute("aria-pressed") === "false") await deform.click();
+    const scale = ribbon.getByRole("combobox", { name: "变形比例模式" });
+    const multiplier = ribbon.getByRole("spinbutton", { name: "变形放大倍数" });
+    await scale.selectOption("auto");
+    await expect(multiplier).toBeDisabled();
+    await scale.selectOption("manual");
+    await expect(multiplier).toBeEnabled();
+    const cut = ribbon.getByRole("button", { name: "剖切", exact: true });
+    const direction = ribbon.getByRole("combobox", { name: "切面方向" });
+    if (await cut.getAttribute("aria-pressed") === "true") await cut.click();
+    await expect(direction).toBeDisabled();
+    await cut.click();
+    await direction.selectOption("XZ");
+    await ribbon.getByRole("button", { name: "反向", exact: true }).click();
+    await ribbon.getByRole("button", { name: "复位", exact: true }).click();
+    await expect(direction).toHaveValue("XY");
+    await shot("nov19-structural-result");
+    await ribbon.getByRole("combobox", { name: "结果类型" }).selectOption("topology");
+    await expect(ribbon.getByRole("combobox", { name: "已保存的优化迭代" })).toBeVisible();
+    await ribbon.getByRole("button", { name: "保留形态", exact: true }).click();
+    await expect(ribbon.getByRole("button", { name: "保留形态", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(ribbon.getByRole("spinbutton", { name: "相对密度阈值" })).toBeVisible();
+    await shot("nov19-topology-result");
+    await page.reload();
+  });
+  await check("11 月复核：拓扑历史和结果文件下载", async () => {
+    await page.reload();
+    const navigation = page.getByRole("navigation", { name: "分析模块" });
+    await navigation.getByRole("button", { name: "结果", exact: true }).click();
+    const ribbon = page.getByLabel("结果 Ribbon 功能区", { exact: true });
+    const kind = ribbon.getByRole("combobox", { name: "结果类型" });
+
+    for (const mode of ["structural", "topology"]) {
+      await kind.selectOption(mode);
+      if (mode === "topology") {
+        await ribbon.getByRole("combobox", { name: "拓扑结果设计域" }).selectOption("local");
+        await ribbon.getByRole("combobox", { name: "已保存的优化迭代" }).selectOption("5");
+        for (const [title, series, reference] of [
+          ["目标历史", "归一化目标值", "目标参考值"],
+          ["约束历史", "约束示意值", "约束上限"],
+        ]) {
+          await ribbon.getByRole("button", { name: title, exact: true }).click();
+          await expect(dialog().getByRole("img", { name: new RegExp(series) })).toBeVisible();
+          await expect(dialog().getByRole("row", { name: /5 · 当前/ })).toBeVisible();
+          await expect(dialog().getByText(new RegExp(reference))).toBeVisible();
+          await shot(`nov19-${title}`);
+          await dialog().getByRole("button", { name: "关闭", exact: true }).last().click();
+          await expect(ribbon.getByRole("button", { name: title, exact: true })).toBeFocused();
+        }
+      }
+      for (const [command, label, extension] of [
+        ["导出", "下载 CSV", "csv"],
+        ["报告", "下载 HTML 报告", "html"],
+      ]) {
+        await ribbon.getByRole("button", { name: command, exact: true }).click();
+        const [download] = await Promise.all([
+          page.waitForEvent("download"),
+          dialog().getByRole("button", { name: label, exact: true }).click(),
+        ]);
+        assert(download.suggestedFilename().endsWith(`.${extension}`));
+        const contents = await readFile(await download.path(), "utf8");
+        assert(contents.includes("SiPESC.PRE 原型示意数据"));
+        assert(contents.includes(mode === "topology" ? "拓扑优化结果" : "结构结果"));
+        if (extension === "csv") assert.equal(contents.split("\r\n").length, 49);
+        else assert(contents.includes("示意网格统计"));
+        if (mode === "topology") assert(contents.includes("局部设计域"));
+      }
+    }
+    await page.reload();
+  });
+  await check("11 月复核：部件、装配与模型级节点集合归属", async () => {
+    await page.reload();
+    const tree = page.getByRole("complementary", { name: "模型导航" });
+    const navigation = page.getByRole("navigation", { name: "分析模块" });
+    const create = async (owner) => {
+      await expect(dialog().getByLabel("节点集合归属", { exact: true })).toHaveValue(owner);
+      await field("集合名称").fill("Scoped-review");
+      await button("从已有集合读取").click();
+      await button("Fixture-nodes (4 个节点)").click();
+      await button("创建集合").click();
+    };
+
+    await navigation.getByRole("button", { name: "部件", exact: true }).click();
+    await modeling().getByRole("button", { name: "节点集合", exact: true }).click();
+    await create("Part-1");
+    const part = tree.getByRole("group", { name: "Part-1 节点集合" });
+    await expect(part.getByRole("treeitem", { name: "Scoped-review" })).toBeVisible();
+
+    await tree.getByRole("treeitem", { name: /^装配\s*1$/ }).click();
+    await tree.getByRole("treeitem", { name: "Bracket-1", exact: true }).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "节点集合", exact: true }).click();
+    await create("Bracket-1");
+    const assembly = tree.getByRole("group", { name: "Bracket-1 节点集合" });
+    const instanceItem = assembly.getByRole("treeitem", { name: "Scoped-review" });
+    await expect(instanceItem).toBeVisible();
+    await expect(part.getByRole("treeitem", { name: "Scoped-review" })).toBeVisible();
+
+    await instanceItem.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "编辑", exact: true }).click();
+    await expect(dialog().getByLabel("节点集合归属", { exact: true })).toHaveValue("Bracket-1");
+    await field("集合名称").fill("Unsaved-name");
+    await button("取消").click();
+    await expect(instanceItem).toBeVisible();
+    await button("节点集合").click();
+    await expect(dialog().getByLabel("节点集合归属", { exact: true })).toHaveValue("模型级");
+    await button("取消").click();
+    await shot("nov19-node-set-owners");
+    await page.reload();
   });
   await check("节点集合类型限制、空选择提示", async () => {
     await button("节点集合").click();
@@ -187,8 +375,9 @@ try {
   await check(
     "模型树入口复用流程、重复名称、取消不提交、焦点恢复",
     async () => {
-      const trigger = button("从树创建节点集合");
+      const trigger = button("节点集合操作");
       await trigger.click();
+      await page.getByRole("menuitem", { name: "节点集合", exact: true }).click();
       await field("集合名称").fill("Review-nodes");
       await button("从已有集合读取").click();
       await button("Fixture-nodes (4 个节点)").click();
@@ -373,8 +562,8 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     const entries = [
       { trigger: () => button("创建对象菜单"), menu: "创建对象" },
-      { trigger: () => button("创建命令下拉菜单"), menu: "Ribbon 创建命令" },
-      { trigger: () => button("从树创建节点集合") },
+      { trigger: () => button("节点集合操作"), menu: "创建对象" },
+      { trigger: () => modeling().getByRole("button", { name: "节点集合", exact: true }) },
       { trigger: () => button("节点集合") },
     ];
     for (const [index, entry] of entries.entries()) {
@@ -383,7 +572,7 @@ try {
         if (entry.menu)
           await page
             .getByRole("menu", { name: entry.menu, exact: true })
-            .getByRole("menuitem", { name: "创建节点集合", exact: true })
+            .getByRole("menuitem", { name: "节点集合", exact: true })
             .click();
         if (exit === "创建") {
           await field("集合名称").fill(`Focus-${index}`);
@@ -407,7 +596,7 @@ try {
         "相互作用",
         "载荷",
         "网格",
-        "优化",
+        "拓扑优化",
       ];
       for (const model of ["Model-1", "Model-Empty"]) {
         await page
@@ -426,7 +615,7 @@ try {
               ? await page
                   .getByRole("combobox", { name: "当前分析步" })
                   .inputValue()
-              : module === "优化"
+              : module === "拓扑优化"
                 ? model === "Model-Empty"
                   ? "无优化任务"
                   : "Task-1"
@@ -517,7 +706,7 @@ try {
       for (const entry of [
         page.locator('[aria-label="视图工具"] [title="适合窗口"]'),
         page
-          .getByLabel("Ribbon 功能区")
+          .getByRole("toolbar", { name: "常用工具栏" })
           .getByRole("button", { name: "适合窗口", exact: true }),
       ]) {
         const box = await canvas.boundingBox();
@@ -605,14 +794,7 @@ try {
       await field(input).fill("Unsaved");
       await button("取消").click();
       await expect(object).toBeFocused();
-      await object.click();
-      await button(
-        name.includes("nodes")
-          ? "编辑节点集合"
-          : name.includes("step")
-            ? "编辑分析步"
-            : "编辑设计域",
-      ).click();
+      await editTreeObject(name);
       await expect(field(input)).toHaveValue(value);
       if (name.includes("step")) await button("继续").click();
       if (name.includes("domain")) {
@@ -670,12 +852,12 @@ try {
     for (const [selected, contextStep] of [["Review-step", "Append-check"], ["Append-check", "Review-step"]]) {
       await page.getByRole("treeitem", { name: selected, exact: true }).click();
       await page.getByRole("combobox", { name: "当前分析步" }).selectOption(contextStep);
-      await button("编辑分析步").click();
+      await editTreeObject(selected);
       await expect(field("分析步名称")).toHaveValue(selected);
       await button("取消").click();
     }
     await page.getByRole("treeitem", { name: "Initial", exact: true }).click();
-    await expect(button("编辑分析步")).toHaveAttribute("aria-disabled", "true");
+    await expect(modeling().getByRole("button", { name: "编辑分析步", exact: true })).toHaveCount(0);
   });
   await check("Figma 基线：重置确认与拾取保护", async () => {
     const reset = page.getByTitle("恢复初始演示", { exact: true });
@@ -696,13 +878,16 @@ try {
     await modelTab.focus(); await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("tab", { name: "结果", exact: true })).toBeFocused();
     await page.keyboard.press("Home"); await expect(modelTab).toBeFocused();
-    for (const trigger of [page.getByTitle("创建对象菜单"), page.getByLabel("创建命令下拉菜单", { exact: true })]) {
-      await trigger.focus(); await page.keyboard.press("Enter");
-      await expect(page.getByRole("menuitem", { name: "创建节点集合", exact: true })).toBeFocused();
-      await page.keyboard.press("ArrowDown");
-      await expect(page.getByRole("menuitem", { name: "创建分析步", exact: true })).toBeFocused();
-      await page.keyboard.press("Escape"); await expect(trigger).toBeFocused();
-    }
+    const trigger = page.getByTitle("创建对象菜单");
+    await trigger.focus(); await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "节点集合", exact: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "分析步", exact: true })).toBeFocused();
+    await page.keyboard.press("Escape"); await expect(trigger).toBeFocused();
+    const fixture = page.getByRole("treeitem", { name: "Fixture-nodes", exact: true });
+    await fixture.focus(); await page.keyboard.press("Shift+F10");
+    await expect(page.getByRole("menuitem", { name: "编辑", exact: true })).toBeFocused();
+    await page.keyboard.press("Escape"); await expect(fixture).toBeFocused();
   });
   await check("Figma 基线：壳实体条件页签与草稿", async () => {
     await button("设计域").click();
@@ -734,16 +919,16 @@ try {
     const styles = ["线条", "页签", "色块"];
     for (const style of styles) {
       await page.getByRole("radio", { name: style, exact: true }).check();
-      await page.getByRole("navigation", { name: "分析模块" }).getByRole("button", { name: "优化", exact: true }).click();
+      await page.getByRole("navigation", { name: "分析模块" }).getByRole("button", { name: "拓扑优化", exact: true }).click();
       await expect(page.getByRole("combobox", { name: "当前优化任务" })).toBeVisible();
       await expect(toolbar).toBeVisible();
       await shot(`module-style-${style}`);
       await page.locator("[data-module-style]").screenshot({ path: path.join(artifactDir, `module-strip-${style}.png`) });
     }
-    for (const [label, heading] of [["创建节点集合", "创建节点集合"], ["创建分析步", "创建分析步"], ["创建设计域", "创建设计域"]]) {
+    for (const [label, heading] of [["节点集合", "创建节点集合"], ["分析步", "创建分析步"], ["设计域", "创建设计域"]]) {
       await toolbar.getByRole("button", { name: label, exact: true }).click();
       await expect(dialog().getByRole("heading", { name: heading, exact: true })).toBeVisible();
-      await expect(toolbar.getByRole("button", { name: "创建节点集合", exact: true })).toBeDisabled();
+      await expect(toolbar.getByRole("button", { name: "节点集合", exact: true })).toBeDisabled();
       await button("取消").click();
       await expect(toolbar.getByRole("button", { name: label, exact: true })).toBeFocused();
     }
@@ -760,30 +945,32 @@ try {
     await toolbar.getByRole("button", { name: "适合窗口", exact: true }).click();
     await toolbar.getByRole("button", { name: "适合窗口", exact: true }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(toolbar.getByRole("button", { name: "等轴测视图", exact: true })).toBeFocused();
+    await expect(toolbar.getByRole("button", { name: "重置视图", exact: true })).toBeFocused();
     for (const [width,height] of [[1280,720],[1920,1080]]) {
       await page.setViewportSize({width,height});
       for (const style of styles) {
         await page.getByRole("radio", {name:style,exact:true}).check();
         const nav = page.getByRole("navigation", {name:"分析模块"});
         await expect(nav.getByRole("button", {name:"部件",exact:true})).toBeInViewport();
-        await expect(nav.getByRole("button", {name:"优化",exact:true})).toBeInViewport();
+        await expect(nav.getByRole("button", {name:"拓扑优化",exact:true})).toBeInViewport();
         assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
       }
       await shot(`module-toolbar-${width}`);
     }
     await page.getByRole("combobox", {name:"当前模型"}).selectOption("Model-Empty");
-    await expect(toolbar.getByRole("button", {name:"创建节点集合",exact:true})).toBeDisabled();
+    await expect(toolbar.getByRole("button", {name:"节点集合",exact:true})).toBeDisabled();
     await page.getByRole("combobox", {name:"当前模型"}).selectOption("Model-1");
     await page.getByRole("radio", {name:"线条",exact:true}).check();
     await page.setViewportSize({width:1440,height:900});
   });
   await check("客户意见：文件菜单、项目切换与选择工具清空", async () => {
     await page.reload();
-    const moduleBar = page.locator("[data-module-style]");
-    await moduleBar.locator("summary").click();
-    await expect(moduleBar.getByRole("button", { name: "打开文件 · 未接入" })).toBeDisabled();
-    await moduleBar.locator("summary").click();
+    const mainMenu = page.getByRole("navigation", { name: "主菜单" });
+    const trigger = mainMenu.getByRole("button", { name: "文件", exact: true });
+    await trigger.click();
+    const files = mainMenu.getByRole("menu", { name: "文件", exact: true });
+    await expect(files.getByRole("menuitem", { name: "打开文件 未接入" })).toBeDisabled();
+    await trigger.click();
     await page.getByRole("combobox", { name: "当前模型", exact: true }).selectOption("Model-Empty");
     await expect(page.getByRole("heading", { name: "当前模型没有部件" })).toBeVisible();
     await page.getByRole("combobox", { name: "当前模型", exact: true }).selectOption("Model-1");
@@ -817,15 +1004,15 @@ try {
     await page.getByRole("combobox", { name: "模型树样式" }).selectOption("compact");
     await shot("customer-dock-tree");
     await page.getByRole("navigation", { name: "分析模块" }).getByRole("button", { name: "载荷", exact: true }).click();
-    await page.getByRole("button", { name: "编辑载荷", exact: true }).click();
+    await newLoad().click();
     await field("载荷名称").fill("Customer-load");
     await field("CF1").fill("12.5");
     await shot("customer-load");
     await button("保存载荷草稿").click();
-    await page.getByRole("button", { name: "编辑载荷", exact: true }).click();
+    await editTreeObject("Customer-load");
     await expect(field("CF1")).toHaveValue("12.5");
     await field("CF1").fill("99"); await button("取消").click();
-    await page.getByRole("button", { name: "编辑载荷", exact: true }).click();
+    await editTreeObject("Customer-load");
     await expect(field("CF1")).toHaveValue("12.5"); await button("取消").click();
   });
   await check("客户 HTML：稳定参数、增量模式、其他页与载荷场草稿", async () => {
@@ -858,18 +1045,18 @@ try {
     await expect(page.getByRole("combobox", { name: "外推", exact: true })).toHaveValue("linear");
     await button("取消").click();
     await page.getByRole("navigation", { name: "分析模块" }).getByRole("button", { name: "载荷", exact: true }).click();
-    await page.getByRole("button", { name: "编辑载荷", exact: true }).click();
+    await newLoad().click();
     await page.getByRole("combobox", { name: "载荷分布" }).selectOption("field");
     await field("载荷场引用").fill("Field-review");
     await page.getByRole("combobox", { name: "载荷幅值" }).selectOption("step");
     await shot("reference-load-field");
     await button("保存载荷草稿").click();
-    await page.getByRole("button", { name: "编辑载荷", exact: true }).click();
+    await editTreeObject("Load-1");
     await expect(field("载荷场引用")).toHaveValue("Field-review");
     await page.getByRole("combobox", { name: "载荷分布" }).selectOption("uniform");
     await expect(field("载荷场引用")).toHaveCount(0);
     await button("取消").click();
-    await page.getByRole("button", { name: "编辑载荷", exact: true }).click();
+    await editTreeObject("Load-1");
     await expect(field("载荷场引用")).toHaveValue("Field-review");
     await button("取消").click();
   });
