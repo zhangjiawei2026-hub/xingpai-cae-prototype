@@ -860,7 +860,7 @@ try {
     await expect(modeling().getByRole("button", { name: "编辑分析步", exact: true })).toHaveCount(0);
   });
   await check("Figma 基线：重置确认与拾取保护", async () => {
-    const reset = page.getByTitle("恢复初始演示", { exact: true });
+    const reset = page.getByRole("button", { name: "恢复初始演示", exact: true });
     await button("节点集合").click();
     await button("拾取节点").click();
     await expect(reset).toBeDisabled();

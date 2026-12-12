@@ -8,7 +8,12 @@ const styles = [
   { value: "tabs", label: "页签" },
   { value: "block", label: "色块" },
 ] as const;
-export function ModuleBar() {
+interface Props {
+  implicitOpen: boolean;
+  setImplicitOpen: (open: boolean) => void;
+}
+
+export function ModuleBar({ implicitOpen, setImplicitOpen }: Props) {
   const { state, dispatch } = useStore();
   const [style, setStyle] = useState<(typeof styles)[number]["value"]>("tabs");
   return (
@@ -44,12 +49,22 @@ export function ModuleBar() {
           <button
             key={module}
             disabled={!!state.command}
-            aria-current={state.module === module ? "page" : undefined}
-            onClick={() => dispatch({ type: "module", value: module })}
+            aria-current={!implicitOpen && state.module === module ? "page" : undefined}
+            onClick={() => {
+              setImplicitOpen(false);
+              if (!implicitOpen || state.module !== module) dispatch({ type: "module", value: module });
+            }}
           >
             <span>{MODULE_LABELS[index]}</span>
           </button>
         ))}
+        <button
+          disabled={!!state.command || !!state.selection}
+          aria-current={implicitOpen ? "page" : undefined}
+          onClick={() => setImplicitOpen(true)}
+        >
+          <span>隐式建模</span>
+        </button>
       </nav>
       <div className={s.styleCompare}>
         <span id="module-style-label">样式对比</span>

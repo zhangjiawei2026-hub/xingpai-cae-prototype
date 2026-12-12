@@ -41,6 +41,8 @@ import { Dialog, formStyles } from "../../components/Dialog";
 import s from "./Workspace.module.css";
 import { LoadDialog } from "../load/LoadDialog";
 import { workspaceContext } from "./context";
+import { latticeDemo, latticeIcons, latticeScenes } from "../module-review/lattice";
+import { WorkspaceSketch } from "../module-review/WorkspaceSketch";
 function Help({ close }: { close: () => void }) {
   return (
     <Dialog
@@ -82,6 +84,9 @@ function Help({ close }: { close: () => void }) {
 }
 export function Workspace() {
   const { state, dispatch } = useStore();
+  const [implicitOpen, setImplicitOpen] = useState(
+    () => new URLSearchParams(window.location.search).get("module") === "implicit",
+  );
   const resultModule = state.module === "Results";
   const review = useResultReview(resultModule);
   const [resultWire, setResultWire] = useState(false);
@@ -110,6 +115,7 @@ export function Workspace() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (
+        implicitOpen ||
         e.key !== "Escape" ||
         e.defaultPrevented ||
         document.querySelector("dialog[open]")
@@ -128,7 +134,7 @@ export function Workspace() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [state.selection, dispatch, resultModule, resultProbe, exitResultProbe]);
+  }, [implicitOpen, state.selection, dispatch, resultModule, resultProbe, exitResultProbe]);
   const context = workspaceContext(state);
   const openResults = (kind: ResultKind) => {
     review.chooseKind(kind);
@@ -450,42 +456,58 @@ export function Workspace() {
   return (
     <div className={s.app}>
       <div className={s.menubar}>
-        <WorkspaceMenu
-          menus={menus}
-          help={() => setHelp(true)}
-          helpDisabled={!!state.command}
-        />
-        <span className={s.menuDivider} />
-        <button
-          title="恢复初始演示"
-          disabled={!!state.command}
-          onClick={() => setResetPending(true)}
-        >
-          <RefreshCcw size={13} />
-        </button>
-        <span className={s.breadcrumb}>
-          <FolderOpen size={12} />
-          演示工程<span>/</span>
-          <span>{state.model}</span>
-        </span>
-        <label className={s.projectSwitch}>
-          <span>项目 / 模型</span>
-          <select
-            aria-label="当前模型"
-            value={state.model}
-            disabled={!!state.command}
-            onChange={(e) => dispatch({ type: "model", value: e.target.value })}
-          >
-            {Object.keys(state.models).map((model) => (
-              <option key={model}>{model}</option>
-            ))}
-          </select>
-        </label>
+        {implicitOpen ? (
+          <span className={s.breadcrumb}>
+            <FolderOpen size={12} />
+            点阵样件 / 隐式建模
+          </span>
+        ) : (
+          <>
+            <WorkspaceMenu
+              menus={menus}
+              help={() => setHelp(true)}
+              helpDisabled={!!state.command}
+            />
+            <span className={s.menuDivider} />
+            <button
+              title="恢复初始演示"
+              disabled={!!state.command}
+              onClick={() => setResetPending(true)}
+            >
+              <RefreshCcw size={13} />
+            </button>
+            <span className={s.breadcrumb}>
+              <FolderOpen size={12} />
+              演示工程<span>/</span>
+              <span>{state.model}</span>
+            </span>
+            <label className={s.projectSwitch}>
+              <span>项目 / 模型</span>
+              <select
+                aria-label="当前模型"
+                value={state.model}
+                disabled={!!state.command}
+                onChange={(e) => dispatch({ type: "model", value: e.target.value })}
+              >
+                {Object.keys(state.models).map((model) => (
+                  <option key={model}>{model}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         <span className={s.menuSession}>
           本次会话 <Check size={11} />
         </span>
+        <a href={`${import.meta.env.BASE_URL}?review=modules`} className={s.moduleReviewLink}>
+          新模块评审
+        </a>
       </div>
-      <ModuleBar />
+      <ModuleBar implicitOpen={implicitOpen} setImplicitOpen={setImplicitOpen} />
+      {implicitOpen && (
+        <WorkspaceSketch demo={latticeDemo} icons={latticeIcons} scenes={latticeScenes} embedded />
+      )}
+      <div className={s.standardWorkspace} hidden={implicitOpen}>
       {resultModule ? (
         <ResultRibbon review={review} />
       ) : (
@@ -641,6 +663,7 @@ export function Workspace() {
           v0.2 <Info size={11} />
         </button>
       </footer>
+      </div>
       {state.command === "nodeSet" && <NodeSetDialog />}
       {state.command === "step" && <StepDialog />}
       {state.command === "domain" && <DomainDialog />}
