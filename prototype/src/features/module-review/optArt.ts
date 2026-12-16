@@ -19,7 +19,9 @@ const dot = (x: number, y: number, radius: number, color = teal) =>
   `<circle cx="${x}" cy="${y}" r="${radius}" fill="${color}"/>`;
 const face = (d: string, tone: Tone, side: "Top" | "Left" | "Right") =>
   `<path d="${d}" fill="url(#${tone}${side})" stroke="${edge(tone)}" stroke-width=".85" stroke-linejoin="round"/>`;
-const shadow = '<ellipse class="shadow" cx="16" cy="28" rx="12" ry="2"/>';
+const ground = (x = 16, y = 27, r = 11) =>
+  `<ellipse class="shadow" cx="${x}" cy="${y}" rx="${r}" ry="1.8"/>`;
+const shadow = ground();
 const move = (x: number, y: number, detail: string) =>
   `<g transform="translate(${x} ${y})">${detail}</g>`;
 
@@ -82,8 +84,8 @@ function workflow() {
 }
 
 function lock(open = false, vertical = false) {
-  const x = vertical ? 7 : 0;
-  return shadow +
+  const x = vertical ? 5 : 0;
+  return ground(16 + x, 26, 9) +
     (vertical ? path("M6 5v22M3 8l3-3 3 3M3 24l3 3 3-3", blue, 1.55) : "") +
     move(x, 0,
       path(open ? "M12 14V9a5 5 0 0 1 10 0v1" : "M11 15V9a5 5 0 0 1 10 0v6", blue, 2.35) +
@@ -115,8 +117,8 @@ function disk(detail = "") {
 }
 
 function turnaround(redo = false) {
-  const art = face("M4 16l7-7v5c7-1 13 1 16 8-5-3-10-4-16-3v4z", "teal", "Left") +
-    path("M5.7 16l4-4m3 3.4c5.3-.3 9 1 11.2 3", paper, .8);
+  const art = face("M3 15 13 6V11C23 11 28 16 29 25Q23 18 13 19V24Z", "teal", "Left") +
+    path("M5 15 12 8.6M14 12.3Q22 12.3 25.5 18", paper, .8);
   return redo ? `<g transform="translate(32 0) scale(-1 1)">${art}</g>` : art;
 }
 
@@ -173,8 +175,9 @@ export const optArt = {
     face("M4 15h24l-3 11H6z", "geo", "Left") +
     path("M6 16h20", paper, .75) + path("M9 20h8", blue, 1.25),
   validate: windowCard(path("m10 18 3.4 3.2 8.5-8", teal, 2)),
-  copy: document("", 12, 3) + document(rows, 5, 6),
-  cut: path("m10 11 15 13M10 21 25 8m-9 7 6-2", blue, 1.65) +
+  copy: document("", 9, 2) + document(rows, 4, 4.5),
+  cut: path("M10 11L16 16 27 24M10 21L16 16 27 8", blue, 1.65) +
+    dot(16, 16, 2.1, blue) + dot(16, 16, .9, paper) +
     `<circle cx="7.5" cy="9" r="3.5" fill="url(#tealTop)" stroke="${teal}"/><circle cx="7.5" cy="23" r="3.5" fill="url(#accTop)" stroke="${amber}"/>`,
   delete: shadow + face("M8 11h16l-2 15H10z", "pale", "Left") +
     face("M7 8h18v3H7z", "geo", "Top") + path("M13 8V5h6v3", blue, 1.35) + cross,
@@ -195,7 +198,7 @@ export const optArt = {
   closeAll: windowCard("", 7, 4, 20, 16, "pale") +
     windowCard("", 3, 8, 21, 17) + badge(closeMark, "acc"),
   closeCurrent: windowCard(path("M9 16h10m-10 4h8", blue, 1), 4, 6, 23, 18) + badge(closeMark, "acc"),
-  new: shadow + box(13, 5, 8, 9, "teal") + badge(addMark),
+  new: ground(13, 22, 9) + box(13, 5, 8, 9, "teal") + badge(addMark),
   open: folder(face("M17 9h7v4h-7z", "acc", "Left")),
   publish: folder(path("M16 19V4m-4 4 4-4 4 4", teal, 2.2)),
   save: disk(),
@@ -224,7 +227,7 @@ export const optArt = {
   multidisciplinary: path("M8 7l8 9 8-9M8 25l8-9 8 9", teal, 1.45) +
     tile(3, 4, "teal", 8, 5) + tile(21, 4, "geo", 8, 5) +
     tile(3, 22, "acc", 8, 5) + tile(21, 22, "teal", 8, 5) + dot(16, 16, 2.4, teal),
-  optimizationModel: shadow + box(16, 4, 11, 11, "teal") +
+  optimizationModel: ground(16, 26) + box(16, 4, 11, 11, "teal") +
     path("m8 15 5 5v4m0-4 4-5 7-3", paper, 1.4),
   multipleObjective: plot(path("M11 11q2 9 12 9", teal, 1.55) +
     dot(11, 11.8, 1.95, amber) + dot(15.8, 17.5, 1.95, amber) + dot(23, 20, 1.95, amber)),

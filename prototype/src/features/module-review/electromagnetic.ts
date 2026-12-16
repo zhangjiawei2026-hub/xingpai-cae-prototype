@@ -23,7 +23,7 @@ const graph = `
 `;
 
 const reflector = `
-  ${shadow}
+  <ellipse class="shadow" cx="19" cy="24.5" rx="9" ry="1.8"/>
   <path class="edge" fill="url(#geoRight)" d="M5 9c1.8 10 8.4 15.7 16.7 15.2 3.4-.2 5.8-2.1 6.5-4.9l-1.7-3.4L7.4 7.3z"/>
   <path class="edge" fill="url(#geoTop)" d="M5 9c4.5-2.8 11-1.6 16 1.2 4.6 2.6 7.2 6.2 7.2 9.1-4.3 2.8-10.4 1.8-15.6-.9C8 16 5.2 12.5 5 9Z"/>
   <path class="highlight" d="M6.8 10c4.2-2.2 9.6-1 13.7 1.3"/>
@@ -34,13 +34,13 @@ const reflector = `
 
 const feed = `
   ${shadow}
-  <path class="edge" d="m6 20 11-5 10 4.5v5L17 29 6 24.5z" fill="url(#geoRight)"/>
-  <path class="edge" d="m6 20 11-5 10 4.5L17 24z" fill="url(#geoTop)"/>
-  <path class="highlight" d="m8 20.4 8.8 4"/>
-  <path class="line" d="M17 20.2v-7.4"/>
+  <path class="edge" d="M5 19.5 16 14 27 19.5V24L16 29.5 5 24Z" fill="url(#geoRight)"/>
+  <path class="edge" d="M5 19.5 16 14 27 19.5 16 25Z" fill="url(#geoTop)"/>
+  <path class="highlight" d="M7 19.6 16 24 25 19.6"/>
+  <path class="line" d="M16 19.5V13"/>
   <path class="edge" d="m12 12.7 5.8-5.3 2.9 3-5.8 5.3z" fill="url(#geoLeft)"/>
   <path d="m17.8 7.4 3.3-3 3.4 4.9-3.8 1.1z" fill="url(#accTop)" stroke="#b2600a" stroke-width=".85"/>
-  ${wave("M22.7 3.5a5.5 5.5 0 0 1 3.6 4.2M24.8 1.8a8 8 0 0 1 4.1 5")}
+  ${wave("M23.3 5Q25 6 25.5 8M24.6 2.2Q28 3.7 28.7 7.4")}
 `;
 
 const folder = `
@@ -137,13 +137,13 @@ export const electromagneticIcons: ReviewIcon[] = [
     id: "em-deformed-nodes", label: "Deformed Nodes", labelZh: "变形节点", group: tabs.model, source: "电磁!E10:E12",
     meaning: "变形节点。虚线表示原始节点位置，曲面网格和位移端点表示变形后位置。",
     art: `
-      <path d="m4 21 11-6 13 6-13 6z" fill="none" stroke="#8298b1" stroke-width="1.05" stroke-dasharray="1.8 1.4"/>
-      <path class="edge" d="M4 19c5-2.3 8.7-5.2 11.1-10.8 4.7 2.4 8.8 6.2 12.9 13l-13 6z" fill="url(#geoTop)"/>
-      <path d="m4.5 19.2 16.3 4.7m-12.5-7L23 23m-7.2-11.3c-.9 5.1-3.3 7.9-6.1 10.2m10-6.4c-.5 4.8-2.5 7.6-4.6 10.6" fill="none" stroke="#4976b6" stroke-width=".8"/>
+      <path d="M4 22 15 16 28 22 15 29Z" fill="none" stroke="#8298b1" stroke-width="1.05" stroke-dasharray="2.2 1.8"/>
+      <path class="edge" d="M4 18Q12 14 15 8Q23 12 28 18L15 24Z" fill="url(#geoTop)"/>
+      <path d="M4 18Q16 17 28 18M9.5 21Q17 16 21 12M15 24Q21 21 24 15M10 14Q14 17 21.5 21" fill="none" stroke="#4976b6" stroke-width=".8"/>
       <path class="accent" d="M15.1 15.8V8.2m-2.1 4.5 2.1-3.2 2.2 3.2"/>
       <circle cx="15.2" cy="8.2" r="2.15" fill="url(#accTop)" stroke="#b2600a" stroke-width=".75"/>
-      <circle cx="9.1" cy="20.8" r="1.2" fill="#e6f0ff" stroke="${navy}" stroke-width=".65"/>
-      <circle cx="21.8" cy="21.6" r="1.2" fill="#e6f0ff" stroke="${navy}" stroke-width=".65"/>`,
+      <circle cx="9.5" cy="21" r="1.2" fill="#e6f0ff" stroke="${navy}" stroke-width=".65"/>
+      <circle cx="21.5" cy="21" r="1.2" fill="#e6f0ff" stroke="${navy}" stroke-width=".65"/>`,
   },
   {
     id: "em-feed", label: "Feed Source", labelZh: "馈源", group: tabs.model, source: "电磁!E5、E7、G10:G12",

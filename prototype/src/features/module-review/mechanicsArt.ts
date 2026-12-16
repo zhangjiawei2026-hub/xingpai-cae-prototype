@@ -24,12 +24,12 @@ function block(x: number, y: number, w: number, h: number, tone = "geo") {
   );
 }
 
-const geometry = ellipse(16, 27, 13, 2.7) + block(16, 4, 11, 10);
+const geometry = ellipse(16, 25, 12, 2) + block(16, 4, 11, 10);
 const cubeWire =
   line("M16 3 28 9v13L16 28 4 22V9z M4 9l12 6 12-6m-12 6v13", "line") +
   dot(16, 3, 1.6) + dot(4, 9, 1.6) + dot(28, 9, 1.6) + dot(16, 15, 1.7) + dot(16, 28, 1.6);
 const sphere =
-  ellipse(16, 27, 11, 2.8) +
+  ellipse(16, 25.8, 10, 2) +
   `<circle cx="16" cy="15" r="10.7" class="edge" fill="url(#geoLeft)"/>` +
   line("M8.6 14.4c.6-3.8 3.3-6 6.7-6.8", "highlight");
 const sphereWire =
@@ -115,7 +115,7 @@ const objGeometry = geometry + line("M6 21 16 10l11 11M16 26V10", "highlight") +
 const geometryMenu = `<g transform="translate(0 9) scale(.7)">${geometry}</g><g transform="translate(16 2) scale(.52)">${sphereWire}</g>` +
   arrow("M27 22h-7", "m17 22 4.5-2.8v5.6z", blue);
 const beam =
-  ellipse(16, 25, 12, 2) +
+  ellipse(11, 26.3, 9, 1.7) +
   surface("M5 19 24 8l4 3-19 11Z", "geoTop") +
   surface("M9 22 28 11v5L9 27z", "geoRight") +
   surface("M5 19 9 22v5l-4-3z", "geoLeft") +
@@ -139,11 +139,11 @@ function shell(form: "plain" | "reissner" | "generic" | "four" | "eight") {
     form === "plain" ? [[4, 11], [24, 5], [28, 21], [8, 27]] :
     form === "generic" ? [[3, 21], [29, 9]] :
     form === "four" ? [[3, 21], [29, 9], [26, 23], [5, 26]] :
-    [[3, 21], [10, 11], [16, 13], [22, 17], [29, 9], [26, 23], [17, 26], [5, 26]];
+    [[3, 21], [11.4, 10.4], [16, 13], [22.4, 17], [29, 9], [26, 23], [18.9, 27], [5, 26]];
   const seams = form === "plain" ? "M4 11 28 21M24 5 8 27" :
     form === "reissner" ? "M13 8l6 17M6 19l20-6" :
     "M4 23c7-9 9-8 12-3s8 5 11-3";
-  return ellipse(16, 27, 12, 2) + surface(shape, "geoLeft") + line(seams, "highlight") +
+  return ellipse(form === "plain" || form === "reissner" ? 11 : 18, 27, 10, 1.8) + surface(shape, "geoLeft") + line(seams, "highlight") +
     nodes.map(([x, y]) => dot(x, y, form === "eight" ? 1.35 : 1.75)).join("");
 }
 
@@ -152,11 +152,11 @@ const jointBase = surface("M4 13h24v8H4z", "geoLeft") +
   `<circle cx="16" cy="17" r="5.4" class="edge" fill="url(#paleLeft)"/>` +
   dot(16, 17, 2.2);
 const rotate = arrow("M6 11c4-7 13-8 18-3", "m27 10-6-1 2-4z", blue);
-const joint = ellipse(16, 24, 12, 2.2) + jointBase + rotate;
+const joint = ellipse(16, 22.4, 11, 1.8) + jointBase + rotate;
 const motorMark = `<path d="m17 10-5 8h4l-1.2 6 6-9h-4l1.9-5Z" fill="url(#accLeft)" stroke="#b2600a" stroke-width=".8"/>`;
 const motor = ellipse(16, 24, 12, 2) + surface("M4 12h24v10H4z", "geoLeft") +
   `<circle cx="16" cy="17" r="7" class="edge" fill="url(#geoTop)"/>` + rotate + motorMark;
-const driven = jointBase + ellipse(16, 25, 11, 2) +
+const driven = ellipse(16, 22.4, 11, 1.8) + jointBase +
   `<path d="M5 8h3l2.7-3.8 3.3 5.2 3.4-3.6 2.6 2.1h6" fill="none" stroke="#346fce" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>` +
   arrow("M16 10v3.3", "m16 15-2.8-3.8h5.6z", amber);
 
@@ -190,8 +190,8 @@ function spring(helical: boolean) {
     ellipse(16, 26, 12, 1.7) +
     surface("M4 10h4v15H4zm20 0h4v15h-4z", "geoRight") +
     (helical
-      ? line("M8 15c3-10 4-8 6-2l2 5c4-11 5-13 8-3")
-      : line("M8 15l3-4 3 8 4-8 3 8 3-4")) +
+      ? line("M8 14Q10 6 12 14T16 14T20 14T24 14")
+      : line("M8 14l2-3 3 6 3-6 3 6 3-6 2 3")) +
     line("M8 22h6m4 0h6") +
     surface("M13 19h6v6h-6z", "paleTop") + dot(8, 22, 1.4) + dot(24, 22, 1.4) +
     (helical ? arrow("M12 5q5-3 8 0", "m22 7-4-.5 2.4-3z", amber) : "")
@@ -291,8 +291,8 @@ const sheet =
   ellipse(16, 26, 14, 2.2) + surface("M3 19 8 8l8 6-5 12z", "geoLeft") +
   surface("M11 26l5-12 8-8-4 13Z", "geoTop") +
   surface("M20 19l4-13 5 5-3 13Z", "geoRight") +
-  line("M4 19l7 7 5-12 8-8", "highlight") +
-  `<path d="m11 26 5-12 8-8" fill="none" stroke="#e5a144" stroke-width="1.1" stroke-dasharray="1.7 1.2"/>`;
+  line("M4.5 19l6 5.4", "highlight") +
+  `<path d="M11 26 16 14 24 6" fill="none" stroke="#e5a144" stroke-width="1.1" stroke-dasharray="3 2"/>`;
 const smallSheet = `<g transform="translate(-.8 3) scale(.87)">${sheet}</g>`;
 const dimension = smallSheet + arrow("M7 5h17", "m4 5 4-2.4v4.8zm23 0-4-2.4v4.8z", amber) +
   line("M6 3v5m19-5v5","accent");
@@ -306,7 +306,7 @@ const envelope3d =
   `<path d="M4 15v6m9-15-1 6m7-4-1 6m10 3v5" fill="none" stroke="#436a9e" stroke-width="1" stroke-dasharray="1.5 1.1"/>` +
   line("M7 16l8-6 10 8m-15 1 6-5 6 6", "highlight");
 const meshPlane = surface("M4 12 18 5l10 6-14 16L4 20z", "geoLeft") +
-  line("M4 12l10 15m-3-18 10 10M11 9l3 18m4-22-4 22m14-16-24 9M4 12l24-1M20 20l-16-8", "highlight");
+  line("M4.8 12.5 14 25.8 18 6 4.8 19.6 27 11.4 4.8 12.5 20.5 18.8 18 6", "highlight");
 const contour =
   surface("M3 23 12 7l7 3 4 7 6 3-10 7z", "geoLeft") +
   `<path d="m12 7 7 3 4 7 4 2-9 1-5-4-6 1z" fill="url(#tealLeft)" stroke="#3c7770" stroke-width=".65"/><path d="m12 7 7 3 3 5-6 .5-6-3z" fill="url(#accLeft)" stroke="#b2600a" stroke-width=".65"/>` +
@@ -318,8 +318,9 @@ const polyCheck = surface("M5 12 14 5l11 3 3 9-8 10-12-1Z", "geoTop") + check;
 const taskLog = doc + `<circle cx="23.8" cy="22.2" r="5.9" fill="url(#accTop)" stroke="#b2600a" stroke-width=".85"/>` +
   line("M23.8 19.2v3m0 2.5v.15", "accent");
 const dynamicEnvelope =
-  `<ellipse cx="15" cy="16" rx="11" ry="8.5" transform="rotate(-25 15 16)" fill="url(#geoTop)" class="edge"/><ellipse cx="18" cy="15" rx="11.5" ry="8.5" transform="rotate(17 18 15)" fill="none" stroke="#d38525" stroke-width="1.35" stroke-dasharray="2.1 1.5"/>` +
-  arrow("M16 5q5-1 8 2", "m27 9-4-.4 1.5-3.4z", amber);
+  '<ellipse cx="13" cy="18" rx="10" ry="7.5" transform="rotate(-28 13 18)" fill="url(#geoTop)" class="edge"/>' +
+  '<ellipse cx="19" cy="18" rx="10" ry="7.5" transform="rotate(28 19 18)" fill="none" stroke="#c76c09" stroke-width="1.25" stroke-dasharray="3 2.2"/>' +
+  arrow("M9 7Q15 2 22 6", "M25 8 19 7.5 21 3Z", amber);
 const angle =
   surface("M5 24h23L10 6z", "geoTop") +
   line("M10 6v18m0-3h3v3","highlight") +
@@ -332,7 +333,7 @@ const ratio =
   surface("M5 8h19v5H5z", "geoLeft") +
   surface("M5 19h12v5H5z", "geoTop") +
   line("M5 6v9m19-9v9M5 17v9m12-9v9") +
-  line("M23 24l5-7", "accent");
+  line("M22 25l6-9", "accent") + dot(23, 17, 1.1) + dot(27, 24, 1.1);
 const driveForce = force + line("M7 15V7h5m-5 3.7h3.7", "accent");
 const magnifier =
   `<circle cx="24" cy="19" r="5" class="edge" fill="url(#paleTop)"/>` +
@@ -340,7 +341,7 @@ const magnifier =
 
 export const mechanicsArt = {
   file: fileMenu,
-  open: folder + `<g transform="translate(2 -1) scale(.9)">${arrow("M20 2v12", "m20 17-4-5.5h8z", blue)}</g>`,
+  open: folder + `<g transform="translate(2 1) scale(.9)">${arrow("M20 2v12", "m20 17-4-5.5h8z", blue)}</g>`,
   save: floppy, saveAs, material, section, circular, rectSection, shellSection, bodyGroup,
   rigid, geometry, sphere, cylinder: cylinder(), geometryMenu, cubeWire, sphereWire,
   cylinderWire: cylinder(true), objGeometry, beam, cable: cable(), varCable: cable(true),

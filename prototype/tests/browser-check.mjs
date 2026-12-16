@@ -1197,6 +1197,7 @@ try {
     assert.equal(await send.evaluate((el) => getComputedStyle(el).opacity), "1");
     const mark = panel.locator('img[src="/assistant-icons/assistant-mark.png"]');
     await expect(mark).toBeVisible();
+    await mark.evaluate((image) => image.decode());
     assert.equal(await mark.evaluate((el) => el.naturalWidth > 0 && el.naturalHeight > 0), true);
     assert.equal(
       await panel.getByText("AI 服务未连接", { exact: true }).evaluate((el) => getComputedStyle(el).color),

@@ -47,7 +47,12 @@ const bars = face(
 const arrow = p("M4 16H27M21 10l6 6-6 6", teal, 2.5);
 const reverse = (art: string) =>
   `<g transform="translate(32 0) scale(-1 1)">${art}</g>`;
-const turn = p("M25 12A10 10 0 1 0 25 21M17 12H25V4", teal, 2.3);
+const turn =
+  p("M24 10A10 10 0 1 0 25 21", teal, 2.4) + fill("M27 14L18 12 26 5Z", teal);
+const syncMark =
+  dot(23, 23, 7.7, paper) +
+  p("M26 20A4.4 4.4 0 1 0 27 25", teal, 1.75) +
+  fill("M28 22L23 21 27 17Z", teal);
 const ok = "M21.5 24l2 2.5 4-4.5",
   cross = "M22 22l5 5m0-5-5 5",
   plus = "M21 24.5h7m-3.5-3.5v7";
@@ -56,7 +61,7 @@ const tag = (d: string, color = blue) =>
 const check = tag(ok, teal),
   add = tag(plus, amber),
   remove = tag(cross, danger);
-const play = fill("M11 7L26 16 11 25Z", orange);
+const play = face("M10 6L24 16 10 26Z", "acc", "Left");
 const start = badge(fill("M23 21L28 24.5 23 28Z", teal));
 const graph =
   p("M8 16H15V8H23M15 16V24H23", blue, 1.7) +
@@ -86,7 +91,7 @@ const sliders =
     orange,
     3.5,
   );
-const variable = frame + text("x", 15, 21, 19);
+const variable = frame + text("x", 12, 20, 16);
 const beam = face("M3 9Q16 24 29 9V16Q16 31 3 16Z", "geo", "Left");
 const scale = ["#356dcf", "#4daee1", "#45b897", "#ffbd48", "#e45734"];
 const legend = (x: number) =>
@@ -105,9 +110,8 @@ const contour =
   fill("M4 10Q16 21 28 10V22L16 28 4 22Z", scale[2]) +
   fill("M4 14Q16 26 28 14V22L16 28 4 22Z", scale[3]) +
   fill("M4 18L16 24 28 18V22L16 28 4 22Z", scale[4]) +
-  p("M16 16V28", blue, 1);
-const status = (art: string, color = blue) =>
-  dot(16, 16, 13, color) + ring(16, 16, 11.7, paper) + art;
+  p("M4 10V22L16 28 28 22V10M16 16V28", blue, 1);
+const status = (art: string, color = blue) => dot(16, 16, 12, color) + art;
 const white = (d: string) => p(d, paper, 2.6);
 const grid = (colors: string[]) =>
   colors
@@ -243,10 +247,14 @@ group(10, "变量与数据传递", [
   ],
   [
     "输出响应",
-    frame + text("y", 11, 20) + mini(arrow, 15, 8, 0.5),
+    frame + text("y", 11, 19) + mini(arrow, 15, 8, 0.5),
     "响应 y 向外传递",
   ],
-  ["设计变量", variable + mini(sliders, 14, 14, 0.58), "可调整的变量"],
+  [
+    "设计变量",
+    variable + rect(17, 16, 13, 13, paper, blue) + mini(sliders, 16, 15, 0.46),
+    "可调整的变量",
+  ],
   [
     "固定参数",
     variable + mini(ring(16, 12, 8) + tile(5, 12, "acc", 21, 15), 14, 13, 0.59),
@@ -255,10 +263,10 @@ group(10, "变量与数据传递", [
   ["共享变量", graph + text("x", 9, 11, 12), "同一变量分给两个节点"],
   [
     "耦合变量",
-    ring(11, 16, 8) +
-      ring(21, 16, 8, teal) +
-      text("x", 10, 19, 11) +
-      text("y", 22, 19, 11, teal),
+    ring(10, 16, 7.5) +
+      ring(22, 16, 7.5, teal) +
+      text("x", 9, 19.5, 11) +
+      text("y", 23, 18.5, 11, teal),
     "相互关联的两个变量",
   ],
   [
@@ -288,7 +296,12 @@ group(11, "工作流配置", [
     graph + face("M9 16L15 10 21 16 15 22Z", "acc", "Left"),
     "菱形判断后分流",
   ],
-  ["循环迭代", turn + mini(reverse(turn), 7, 7, 0.55), "往复循环的两道箭头"],
+  [
+    "循环迭代",
+    p("M6 13A10.5 10.5 0 0 1 24 9M26 19A10.5 10.5 0 0 1 8 23", teal, 2.3) +
+      fill("M26 13L18 11 26 5ZM6 19L14 21 6 27Z", teal),
+    "往复循环的两道箭头",
+  ],
   [
     "断开连接",
     p("M3 16H11M21 16H29M17 5L12 13 20 19 15 27", danger, 2) +
@@ -461,7 +474,7 @@ group(16, "工作流界面", [
   ],
   [
     "定位出错节点",
-    graph + ring(24, 23, 7, danger) + dot(24, 23, 3, danger),
+    graph + ring(24, 23, 6, danger) + dot(24, 23, 3, danger),
     "红圈定位流程异常",
   ],
 ]);
@@ -478,7 +491,7 @@ group(17, "优化算法", [
   ["智能优化", target + mini(star, 16, -1, 0.5), "智能搜索目标"],
   ["算法自动选择", queue + check, "从算法列表选定一项"],
   ["参数自动调优", sliders + mini(star, 13, 0, 0.6), "自动调节参数滑块"],
-  ["自适应边界", bounds + mini(turn, 8, 0, 0.5), "自动调整边界区间"],
+  ["自适应边界", bounds + mini(turn, 9, 0, 0.43), "自动调整边界区间"],
   ["连续优化", chart(fit), "连续可变的函数"],
   [
     "离散优化",
@@ -594,7 +607,7 @@ group(20, "方案选优", [
       ),
     "起点旗帜表示基准方案",
   ],
-  ["最优方案", list + mini(star, 11, 10, 0.7), "星标优选方案"],
+  ["最优方案", list + mini(star, 11, 10, 0.64), "星标优选方案"],
   [
     "折中方案",
     list + dot(23, 22, 7, teal) + fill("M23 15A7 7 0 0 1 23 29Z", orange),
@@ -846,7 +859,7 @@ group(23, "图表交互", [
     samplePlot + rect(14, 2, 16, 10, paper, blue) + text("12", 22, 10, 9),
     "散点上显示数值",
   ],
-  ["切换坐标轴", chart(turn), "交换横纵坐标"],
+  ["切换坐标轴", chart(mini(turn, 4, 1, 0.8)), "交换横纵坐标"],
 ]);
 group(24, "仿真后处理", [
   ["变形显示", beam, "弯曲后的梁"],
@@ -885,11 +898,11 @@ group(24, "仿真后处理", [
       .join(""),
     "不同位置的方向箭头",
   ],
-  ["结果变量切换", field + mini(turn, 12, 11, 0.65), "云图叠加切换箭头"],
+  ["结果变量切换", field + syncMark, "云图叠加切换箭头"],
   ["色标设置", legend(4) + mini(sliders, 9, 4, 0.76), "分级色标与调节滑块"],
   [
     "极值标记",
-    field + ring(22, 22, 4, paper) + ring(9, 10, 3, paper),
+    field + ring(22, 21, 3, paper) + ring(9, 10, 3, paper),
     "圈出场值两端",
   ],
   [
@@ -902,7 +915,7 @@ group(24, "仿真后处理", [
   ],
 ]);
 group(25, "方案对比与动画", [
-  ["双窗口视角同步", split + mini(turn, 11, 11, 0.67), "分屏窗口同步旋转"],
+  ["双窗口视角同步", split + syncMark, "分屏窗口同步旋转"],
   ["统一色标", pair(field, field) + legend(13), "两个结果共享一条色标"],
   ["上一时间步", reverse(play) + p("M5 7V25", teal, 3), "向左回退一帧"],
   ["下一时间步", play + p("M27 7V25", teal, 3), "向右前进一帧"],
