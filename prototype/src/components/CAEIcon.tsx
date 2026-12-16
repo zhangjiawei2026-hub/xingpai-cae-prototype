@@ -1,3 +1,4 @@
+import { cubeOutline, viewFaces } from "./viewFaces";
 // Professional CAE icon placeholders. Semantics and source status: docs/icon-manifest.md.
 // Shared 32×32 grid, isometric duotone style; colours come from --ci-* tokens.
 // Finish (prototype design decision): one light from the upper left, face gradients,
@@ -214,36 +215,16 @@ const Dot = ({
   />
 );
 
-type CubeFace = "top" | "front" | "right";
 /** View-orientation cube: the viewed face(s) are lit blue, the rest stay pale. */
-function ViewCube({
-  lit,
-  reverse = false,
-}: {
-  lit: CubeFace[];
-  reverse?: boolean;
-}) {
-  const v = iso(16, 4.5, 11, 12);
-  const faces: [CubeFace, "f1" | "f2" | "f3", P[]][] = [
-    ["top", "f1", [v.top, v.r, v.f, v.l]],
-    ["front", "f2", [v.l, v.f, v.fb, v.lb]],
-    ["right", "f3", [v.f, v.r, v.rb, v.fb]],
-  ];
+function ViewCube({ side }: { side: keyof typeof viewFaces | "iso" }) {
   return (
-    <>
-      {faces.map(([k, f, p]) => (
-        <g key={k} className={lit.includes(k) ? c.geo : c.pale}>
-          <polygon
-            className={`${c[f]} ${c.vface} ${lit.length === 1 && lit[0] === k ? c.vlit : ""} ${reverse && lit.includes(k) ? c.rearFace : ""}`}
-            points={pts(...p)}
-          />
-        </g>
-      ))}
-      <path
-        className={c.cubeEdge}
-        d={`M${v.top}L${v.r}L${v.rb}L${v.fb}L${v.lb}L${v.l}ZM${v.l}L${v.f}L${v.r}M${v.f}L${v.fb}`}
-      />
-    </>
+    <g className={side === "iso" ? c.geo : c.pale}>
+      <path d={viewFaces.top} className={c.f1} />
+      <path d={viewFaces.front} className={c.f2} />
+      <path d={viewFaces.right} className={c.f3} />
+      {side !== "iso" && <path className={c.vlit} d={viewFaces[side]} />}
+      <path className={c.cubeEdge} d={cubeOutline} fill="none" />
+    </g>
   );
 }
 
@@ -1287,19 +1268,19 @@ function glyph(
         </>
       );
     case "viewIso":
-      return <ViewCube lit={["top", "front", "right"]} />;
+      return <ViewCube side="iso" />;
     case "viewTop":
-      return <ViewCube lit={["top"]} />;
+      return <ViewCube side="top" />;
     case "viewFront":
-      return <ViewCube lit={["front"]} />;
+      return <ViewCube side="front" />;
     case "viewRight":
-      return <ViewCube lit={["right"]} />;
+      return <ViewCube side="right" />;
     case "viewBack":
-      return <ViewCube lit={["front"]} reverse />;
+      return <ViewCube side="back" />;
     case "viewLeft":
-      return <ViewCube lit={["right"]} reverse />;
+      return <ViewCube side="left" />;
     case "viewBottom":
-      return <ViewCube lit={["top"]} reverse />;
+      return <ViewCube side="bottom" />;
     case "zoomIn":
     case "zoomOut":
       return (

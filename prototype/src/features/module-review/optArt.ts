@@ -129,15 +129,12 @@ function dataChart(trend = false, framed = false) {
     (trend ? path("M8 17l6-4 5 1 6-6m-3 0h3v3", amber, 1.45) : "");
 }
 
-function parallel(kind: "fit" | "experiment") {
-  const marker = kind === "experiment"
-    ? dot(21, 8.5, 1.25, amber) + dot(21, 22.5, 1.25, amber)
-    : path("M17.5 9.2q3.5-4.7 7 0m-7 14q3.5-4.7 7 0", teal, 1.4);
-  return path("M3 16h5m0-7.5v14m0-14h6m-6 14h6", teal, 1.5) +
-    tile(14, 4.5, kind === "experiment" ? "acc" : "teal", 14, 7) +
-    tile(14, 18.5, kind === "experiment" ? "acc" : "teal", 14, 7) +
-    marker;
-}
+const parallelFit = path("M3 16H7M7 9V23M7 9H11M7 23H11", blue, 1.8) +
+  [3, 17].map(y => move(11, y, rect(0,0,18,11,"url(#tealTop)",teal) +
+    path("M2 9C6 9 7 1 11 3L16 7",teal,1.8))).join("");
+const parallelDesign = tile(8, 3, "geo", 19, 19) + tile(4, 8, "geo", 19, 19) +
+  path("M10 9V26M17 9V26M5 14H22M5 21H22", blue, .9) +
+  dot(7.3,17.5,2,amber) + dot(13.5,11.5,2,amber) + dot(20,24,2,amber);
 
 function dataTransfer(importing: boolean) {
   const arrow = importing ? "M29 20H14m4-4-4 4 4 4" : "M14 20h15m-4-4 4 4-4 4";
@@ -204,7 +201,7 @@ export const optArt = {
   save: disk(),
   saveAs: disk(badge(path("m22 26.5 4.6-4.6 1 1-4.6 4.6-1.6.5z", amber, 1.05), "acc")),
   parentDirectory: folder(path("M22 19H12v-5m-3 3 3-3 3 3", blue, 1.85)),
-  pythonScript: windowCard(path("m12 14-3.5 3.5L12 21m8-7 3.5 3.5L20 21m-2-8-4 9", teal, 1.45), 4, 5, 24, 21, "teal"),
+  pythonScript: document(path("M4 18V9h3a2.5 2.5 0 0 1 0 5H4M10 12l2.5 5 2.5-5m-2.5 5-2 4", blue, 1.8)),
   report: document(path("M3.5 10.5h11m-11 3h9", blue, 1.2) +
     fillPath("M4 20v-3h2.2v3m2 0v-4h2.2v4m2 0v-5.2h2.2V20z", teal)),
   table: windowCard(path("M5 14h21m-21 5h21m-15-8v13m7-13v13", "#557490", 1.2) +
@@ -213,19 +210,17 @@ export const optArt = {
   dataImport: dataTransfer(true),
   results: dataChart(),
   chart: dataChart(true, true),
-  plugin: box(15, 9, 6.5, 6, "pale") +
-    face("M5 13h6v6H5zm15 0h7v6h-7z", "geo", "Left") +
-    face("M11 5h9v7h-9zM11 19h9v8h-9z", "teal", "Left") +
-    fillPath("M20 19h5v-4h4v7h-9z", "#ffc35c"),
+  plugin: shadow + face("M5 9H12A4 4 0 1 1 19 9H25V15A4 4 0 1 1 25 22V27H17A4 4 0 1 0 10 27H5V21A4 4 0 1 0 5 14Z", "geo", "Left") +
+    path("M8 11H21", paper, .9),
   settings: face("M13 4h6l1 3 2 1 3-1 3 5-2 2v3l2 2-3 5-3-1-2 1-1 4h-6l-1-4-2-1-3 1-3-5 2-2v-3l-2-2 3-5 3 1 2-1z", "teal", "Left") +
     `<circle cx="16" cy="16" r="4.8" fill="url(#paleTop)" stroke="${teal}" stroke-width="1.15"/>`,
-  parallelApproximation: parallel("fit"),
+  parallelApproximation: parallelFit,
   estimation: plot(
     face("M10 19h3v4h-3zm4-5h3v9h-3zm4 2h3v7h-3z", "teal", "Left") +
     face("M22 19h2v4h-2z", "acc", "Left"),
   ),
   experiment: plot(plotDots.map(([x, y], i) => dot(x, y, 1.36, i % 3 === 1 ? amber : teal)).join("")),
-  parallelExperiment: parallel("experiment"),
+  parallelExperiment: parallelDesign,
   multidisciplinary: path("M8 7l8 9 8-9M8 25l8-9 8 9", teal, 1.45) +
     tile(3, 4, "teal", 8, 5) + tile(21, 4, "geo", 8, 5) +
     tile(3, 22, "acc", 8, 5) + tile(21, 22, "teal", 8, 5) + dot(16, 16, 2.4, teal),
@@ -248,42 +243,24 @@ export const optArt = {
 };
 
 const applicationSymbols = {
-  abaqus: path("M0 9 4 0l5 9m-9 0h9M2 5h5m-3-5 1 9", blue, 1.05),
-  adams: path("M1.6 7.5 7.3 2.2", blue, 1.65) + dot(1.5, 7.6, 1.55, teal) + dot(7.6, 2, 1.55, blue),
-  amesim: path("M0 1h7v7H1V4h7", teal, 1.2) + dot(4.3, 1, 1.25, blue) + dot(4.3, 8, 1.25, blue),
-  ansys: path("M2 1v3h5V1M4.5 4v4", blue, 1.05) + dot(2, 1, 1.4) + dot(7, 1, 1.4) + dot(4.5, 8, 1.4, amber),
-  catia: face("M0 7 2 1l7 2-2 5z", "geo", "Left") + path("M2 4l6 1m-3-3L3 8", paper, .85),
-  cfx: path("M0 1q3 5 8 3M0 7q3-4 8-3", teal, 1.05) + path("m6 2 2 2-2 2", blue, 1.1),
-  codeV: path("M0 1l4 2.5L9 2M0 8l4-2.5L9 7M4 0q2 4.5 0 9", blue, 1.05),
-  excel: path("M0 0h9v9H0zM0 3h9M0 6h9M3 0v9M6 0v9", teal, .85) + fillPath("M6 6h3v3H6z", "#ffc35c"),
   parser: path("M0 0h4v8H0zM5 4h4m-2-2 2 2-2 2M1 2h2m-2 2h2", blue, 1.05),
-  fluent: path("M0 2q3-4 8 1M0 5q3-4 8 1M0 8q3-4 8 1", teal, 1.15),
-  hyperworks: path("M1 1h7v7H1zM1 1l7 7M8 1 1 8", blue, 1) + dot(4.5, 4.5, 1.3, amber),
-  local: path("m0 2 2.6 2.4L0 7m4.5-.2h4", blue, 1.5),
-  matlab: face("M0 6 4 0l5 8-4-1-2 2z", "acc", "Left") + path("M4 0l1 7", amber, 1),
-  nastran: face("M0 2l8-2v3L0 5z", "geo", "Left") + face("M0 6l8-2v3L0 9z", "geo", "Right") +
-    path("M2 4.3v1.3m4-2.2v1.3", blue, 1.4),
-  op2: rect(.3, .1, 8, 8.4, "url(#paleTop)", blue, .9) + path("M2 3.2h4m-4 2.5h1m1 0h2", teal, 1.1),
-  proe: face("M0 1 3.5 0v4.5L7 3l2 .8L3.5 6.5 0 5z", "geo", "Top") +
-    face("M0 5l3.5 1.5L9 3.8v2.6L3.5 9 0 7.5z", "geo", "Left"),
-  python: path("m2 2-2 2.6L2 7m4-5 2 2.6L6 7m-.5-7-2 9", teal, 1.1),
+  local: rect(0,1,9,6,"url(#geoTop)",blue,.6) + path("M4.5 7v2M2 9h5M1 3h7",blue,.85),
   pythonFallback: rect(0, 1, 9, 7, "url(#tealTop)", teal, .8) + path("M1 3h7m-5 2-1 1 1 1m3-2 1 1-1 1", teal, .8),
-  recurDyn: path("M1 5.3a3.4 3.4 0 1 1 5.5 3m2-.1-2 .1.1-2.1", teal, 1.35) +
-    dot(4.5, 4.5, 1.5, blue),
-  sigFit: path("M0 1q4 1.5 4 6m4-5q-1 3-4 5M0 7h8", teal, 1.05) + dot(4.2, 7, 1.25, amber),
-  sipesc: path("M4.5 0 9 2.2v4.6L4.5 9 0 6.8V2.2zM0 2.2l4.5 2.3L9 2.2M4.5 4.5V9", blue, 1.1),
-  solidWorks: face("M0 3 4 1l5 2v3L4.5 8 0 6z", "geo", "Left") + path("M6 0v3m-2-1 2 1 2-1", blue, 1.1),
   thermal: path("M3 5.8V1a1.2 1.2 0 0 1 2.4 0v4.8a2 2 0 1 1-2.4 0z", amber, 1.05) + dot(4.2, 7.4, 1.1, amber),
-  nx: path("M0 7h8M2 9V1m1 5 4-4", blue, 1.05) + path("M4.5 2H7v2.5", teal, 1.05),
-  virtualLab: path("M0 5h1.5l1-3 1.6 6 1.7-8L7 5h2", teal, 1.15),
 };
 
 export function optApplicationArt(name: keyof typeof applicationSymbols) {
+  return portBox(`<g transform="translate(8 7.5) scale(1.62)">${applicationSymbols[name]}</g>`);
+}
+
+export function portBox(detail: string) {
   return shadow +
     rect(6.5, 6, 21.5, 21, "url(#geoLeft)", blue, 2) +
     rect(4.5, 4, 21.5, 21, "url(#paleTop)", blue, 2) +
     path("M7 5.5h16.5", paper, .9) +
-    `<g transform="translate(8 7.5) scale(1.62)">${applicationSymbols[name]}</g>` +
+    detail +
     rect(1.5, 14, 4, 5, "url(#geoTop)", blue, .75) +
     rect(25.5, 14, 4, 5, "url(#accTop)", amber, .75);
 }
+
+export const pen = { path, fillPath, rect, dot, face, move, box, windowCard, document, folder, badge, tile, disk, blue, teal, amber, danger, paper };

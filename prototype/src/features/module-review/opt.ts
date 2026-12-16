@@ -1,8 +1,10 @@
+import { branded, products } from "./optProducts";
+import { additions } from "./optAdditions";
 import type { ReviewIcon } from "./types";
 import { optApplicationArt, optArt } from "./optArt";
 
 type CommandArt = keyof typeof optArt;
-type ApplicationArt = Parameters<typeof optApplicationArt>[0];
+type ApplicationArt = Parameters<typeof optApplicationArt>[0] | Parameters<typeof branded>[0];
 type Row<Art> = [number, Art, string, string];
 
 function sourcedIcon(
@@ -38,7 +40,7 @@ const applications: Row<ApplicationArt>[] = [
   [41, "parser", "文件解析计算盒", "从文档伸出的箭头表示提取文件内容。"],
   [42, "fluent", "Fluent计算盒", "同向连续流线表示流体计算适配。"],
   [43, "hyperworks", "HyperWorks计算盒", "方形交叉网格与中心节点表示有限元模型适配。"],
-  [44, "local", "本地应用计算盒", "命令提示符表示调用本地应用。"],
+  [44, "local", "本地应用计算盒", "桌面显示器表示本地应用，区别于命令行提示符。"],
   [45, "matlab", "MATLAB计算盒", "起伏曲面表示数值计算与曲面图形适配。"],
   [46, "nastran", "Nastran计算盒", "分层的结构单元表示结构有限元适配。"],
   [47, "op2", "OP2计算盒", "带记录条目的结果文件表示 OP2 文件适配。"],
@@ -93,9 +95,14 @@ export const optIcons: ReviewIcon[] = [
     [31, "saveAs", "另存为", "磁盘右下角的笔形角标表示为副本指定新名称。"],
     [32, "parentDirectory", "返回上一级目录", "文件夹内向上折回的箭头标记父目录。"],
   ]),
-  ...applications.map((row) => sourcedIcon(row, "软件与脚本计算盒", optApplicationArt(row[1]), false)),
+  ...applications.map((row) => {
+    const key = row[1];
+    const artwork = key === "parser" || key === "local" || key === "pythonFallback" || key === "thermal"
+      ? { art: optApplicationArt(key) } : branded(key);
+    return { ...sourcedIcon(row, "软件与脚本计算盒", artwork.art, false), ...artwork };
+  }),
   ...commands("脚本、数据与结果", [
-    [58, "pythonScript", "Python脚本", "脚本窗口里的代码括号标记脚本编辑入口。"],
+    [58, "pythonScript", "Python脚本", "文档中的 Py 字样标记脚本编辑入口。"],
     [59, "report", "报告", "带折角、文本和小图表的纸张表示生成报告。"],
     [60, "table", "数据表", "网格与选中单元表示结构化表格数据。"],
     [61, "dataExport", "数据导出", "向右箭头越过窗口右边框指向外部。"],
@@ -104,14 +111,14 @@ export const optIcons: ReviewIcon[] = [
     [64, "chart", "数据图表", "有边框的绘图区域叠加柱列和趋势线。"],
   ]),
   ...commands("系统", [
-    [65, "plugin", "插件", "组装模块中的琥珀接头表示扩展组件。"],
+    [65, "plugin", "插件", "拼图的凸头与凹槽表示扩展组件。"],
     [66, "settings", "设置", "带中心孔的等尺寸齿轮表示系统首选项。"],
   ]),
   ...commands("优化任务", [
     [67, "parallelApproximation", "并行近似模型", "一条分流线进入两个带青色拟合曲线的模型节点。台账将此项列为预留资源。"],
     [68, "estimation", "估计/可靠性分析", "青色样本柱与琥珀色尾部柱示意样本分布和尾部风险。"],
     [69, "experiment", "试验设计/田口方法", "规则矩阵内的选中采样点表示不同的实验组合。"],
-    [70, "parallelExperiment", "并行试验设计", "一条分流线连接两个以琥珀节点标记采样的试验分支。台账将此项列为预留资源。"],
+    [70, "parallelExperiment", "并行试验设计", "叠放的试验矩阵与错位的橙色采样点表示多组试验并行。台账将此项列为预留资源。"],
     [71, "multidisciplinary", "多学科优化", "多个计算节点汇合到同一协调节点。"],
     [72, "optimizationModel", "优化模型", "模型立体底座上的关系线表示优化模型本体。"],
     [73, "multipleObjective", "多目标优化", "沿权衡曲线分布的多个琥珀点表示多目标解。"],
@@ -126,4 +133,6 @@ export const optIcons: ReviewIcon[] = [
     [80, "run", "运行", "琥珀色播放三角表示开始运行。"],
     [81, "stop", "停止", "琥珀实心方形表示停止当前运行。"],
   ]),
+  ...additions,
+  ...products,
 ];

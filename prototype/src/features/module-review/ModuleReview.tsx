@@ -19,7 +19,7 @@ interface ReviewModule {
 }
 
 const modules: ReviewModule[] = [
-  { id: "opt", label: "SiPESC.OPT", icons: optIcons, sourceNote: "明细中有两段标黄。汇总数量为 30，评审按逐项标黄状态标记。" },
+  { id: "opt", label: "SiPESC.OPT", icons: optIcons, sourceNote: "黄点沿用原表标记。新增项对应《图标(1).txt》条目。计算盒中的产品缩写用于评审，具体来源见详情。" },
   { id: "multibody", label: "多体", icons: multibodyIcons, demo: multibodyDemo, scenes: multibodyScenes, sourceNote: "多体!I12 有黄色底色，名称待确认。" },
   { id: "crease", label: "折痕", icons: creaseIcons, demo: creaseDemo, scenes: creaseScenes, sourceNote: "主表有 32 条，汇总为 11。另列 6 条标黄示例也收录于此。" },
   { id: "electromagnetic", label: "电磁", icons: electromagneticIcons, demo: electromagneticDemo, scenes: electromagneticScenes, sourceNote: "电磁!E5 的原图与模型树馈源原图一致，E6 命令名仍待确认。界面示意使用原表明确命名的 6 个 Ribbon 命令。" },
@@ -109,7 +109,8 @@ function IconGallery({ module }: { module: ReviewModule }) {
           </div>
           <dl>
             <dt>图形语义</dt><dd>{selected.meaning}</dd>
-            <dt>附件坐标</dt><dd>{selected.source}</dd>
+            {selected.markUrl && <><dt>图形来源</dt><dd><a href={selected.markUrl} target="_blank" rel="noreferrer">查看官网原图</a></dd></>}
+            <dt>需求来源</dt><dd>{selected.source}</dd>
           </dl>
           <button type="button" className={s.download} onClick={() => downloadIcon(selected)}>
             <ArrowDownToLine size={15} aria-hidden="true" />下载 SVG

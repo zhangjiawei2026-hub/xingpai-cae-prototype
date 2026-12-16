@@ -242,14 +242,8 @@
   stroke-width: 1.2;
 }
 
-.icon .rearFace { fill-opacity: 0.45; stroke-dasharray: 2 1.3; }
-
-/* Viewport tools: orientation cubes, zoom lens, triangulated wireframe. */
-.icon polygon.vface {
-  stroke: none;
-}
 /* Single-face views: the viewed face takes one strong blue regardless of side. */
-.icon polygon.vlit {
+.icon path.vlit {
   fill: var(--cig-geo-l, var(--ci-geo-2));
 }
 .icon .cubeEdge {
@@ -349,3 +343,7 @@
   fill: var(--cig-pale-t, var(--ci-pale-1));
   stroke: var(--ci-line);
 }
+
+.icon .geo path:is(.f1, .f2, .f3),
+.icon .pale path:is(.f1, .f2, .f3),
+.icon path.vlit { stroke: none; }

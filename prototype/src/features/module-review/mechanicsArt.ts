@@ -1,3 +1,4 @@
+import { cubeOutline, viewFaces } from "../../components/viewFaces";
 const ellipse = (x: number, y: number, rx: number, ry: number) =>
   `<ellipse class="shadow" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
 const surface = (shape: string, tone = "geoTop", edge = "edge") =>
@@ -269,21 +270,11 @@ const outputSettings =
   line("M20 19h7m-7 5h7") + dot(22, 19, 1.35, "geo") + dot(25, 24, 1.35, "geo");
 
 function viewCube(side: "iso" | "front" | "back" | "left" | "right" | "top" | "bottom") {
-  const reverse = ["back", "left", "bottom"].includes(side);
-  const selectedFace = side === "back" ? "front" : side === "left" ? "right" : side === "bottom" ? "top" : side;
-  const faces = [
-    ["top", "M16 4 27 10l-11 6L5 10Z", "geoTop", "paleTop", "M16 7 23 10l-7 3-7-3Z"],
-    ["front", "M5 10l11 6v12.5L5 22.5Z", "geoLeft", "paleLeft", "M7.7 14.5l5.8 3v6.8l-5.8-3Z"],
-    ["right", "M16 16l11-6v12.5l-11 6Z", "geoRight", "paleRight", "M18.5 18l5.8-3v6.6l-5.8 3.2Z"],
-  ];
-  return faces.map(([face, shape, lit, pale, marker]) => {
-    const highlighted = side === "iso" || selectedFace === face;
-    if (highlighted && reverse) {
-      return surface(shape, pale, "quiet") +
-        `<path d="${marker}" fill="#c7ddfa" stroke="#346fce" stroke-width="1.35" stroke-dasharray="1.9 1.45"/>`;
-    }
-    return surface(shape, highlighted ? lit : pale, highlighted ? "edge" : "quiet");
-  }).join("");
+  const base = (["top", "front", "right"] as const).map((face, i) =>
+    `<path d="${viewFaces[face]}" fill="url(#${side === "iso" ? "geo" : "pale"}${["Top", "Left", "Right"][i]})"/>`,
+  ).join("");
+  const active = side === "iso" ? "" : `<path d="${viewFaces[side]}" fill="url(#geoLeft)"/>`;
+  return base + active + `<path d="${cubeOutline}" stroke="#426697" stroke-width="1" fill="none"/>`;
 }
 const smallCube = `<g transform="translate(5 5) scale(.68)">${geometry}</g>`;
 const fit = line("M4 10V4h6m12 0h6v6m0 12v6h-6m-12 0H4v-6") + smallCube;

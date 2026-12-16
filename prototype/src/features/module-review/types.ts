@@ -6,6 +6,7 @@ export interface ReviewIcon {
   source: string;
   meaning: string;
   art: string;
+  markUrl?: string;
   priority?: boolean;
 }
 
