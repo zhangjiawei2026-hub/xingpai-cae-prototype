@@ -1,11 +1,14 @@
-import { brandMark, products } from "./optProducts";
+import { brandMark, products, type Brand } from "./optProducts";
 import { additions } from "./optAdditions";
 import type { ReviewIcon } from "./types";
 import { optApplicationArt, optArt } from "./optArt";
 
 type CommandArt = keyof typeof optArt;
-type ApplicationArt = Parameters<typeof optApplicationArt>[0] | "matlab" | "python";
+type LocalAppArt = Parameters<typeof optApplicationArt>[0];
+type ApplicationArt = LocalAppArt | Brand;
 type Row<Art> = [number, Art, string, string];
+
+const localApplicationKeys = new Set<string>(["parser", "local", "op2", "pythonFallback"]);
 
 function sourcedIcon(
   [row, name, label, meaning]: Row<string>,
@@ -29,38 +32,47 @@ function commands(group: string, rows: Row<CommandArt>[]): ReviewIcon[] {
 }
 
 const applications: Row<ApplicationArt>[] = [
-  [33, "abaqus", "Abaqus计算盒", "计算盒端口内放置三角划分，表示网格分析适配。"],
-  [34, "adams", "Adams计算盒", "连杆与两端转动节点表示多体运动适配。"],
-  [35, "amesim", "AMESim计算盒", "转折管路与连接点表示系统仿真适配。"],
-  [36, "ansys", "Ansys Workbench计算盒", "两个输入节点汇入一个下游节点，表示 Workbench 流程适配。"],
-  [37, "catia", "CATIA计算盒", "连贯的曲面片表示 CAD 几何适配。"],
-  [38, "cfx", "CFX计算盒", "两条流线在出口相汇，表示流体计算适配。"],
-  [39, "codeV", "CODE V计算盒", "两束射线穿过透镜后偏折，表示光学计算适配。"],
-  [40, "excel", "Excel计算盒", "高亮的表格单元表示电子表格适配。"],
+  [33, "abaqus", "Abaqus计算盒", "计算盒内嵌入 Abaqus 透明标识，左右端口表示输入与输出。"],
+  [34, "adams", "Adams计算盒", "计算盒内嵌入 Adams 透明标识，左右端口表示输入与输出。"],
+  [35, "amesim", "AMESim计算盒", "计算盒内嵌入 AMESim 透明标识，左右端口表示输入与输出。"],
+  [36, "ansys", "Ansys Workbench计算盒", "计算盒内嵌入 Ansys Workbench 透明标识，左右端口表示输入与输出。"],
+  [37, "catia", "CATIA计算盒", "计算盒内嵌入 CATIA 透明标识，左右端口表示输入与输出。"],
+  [38, "cfx", "CFX计算盒", "计算盒内嵌入 CFX 透明标识，左右端口表示输入与输出。"],
+  [39, "codeV", "CODE V计算盒", "计算盒内嵌入 CODE V 透明标识，左右端口表示输入与输出。"],
+  [40, "excel", "Excel计算盒", "计算盒内嵌入 Excel 透明标识，左右端口表示输入与输出。"],
   [41, "parser", "文件解析计算盒", "从文档伸出的箭头表示提取文件内容。"],
-  [42, "fluent", "Fluent计算盒", "同向连续流线表示流体计算适配。"],
-  [43, "hyperworks", "HyperWorks计算盒", "方形交叉网格与中心节点表示有限元模型适配。"],
+  [42, "fluent", "Fluent计算盒", "计算盒内嵌入 Fluent 透明标识，左右端口表示输入与输出。"],
+  [43, "hyperworks", "HyperWorks计算盒", "计算盒内嵌入 HyperWorks 透明标识，左右端口表示输入与输出。"],
   [44, "local", "本地应用计算盒", "桌面显示器表示本地应用，区别于命令行提示符。"],
-  [45, "matlab", "MATLAB计算盒", "起伏曲面表示数值计算与曲面图形适配。"],
-  [46, "nastran", "Nastran计算盒", "分层的结构单元表示结构有限元适配。"],
+  [45, "matlab", "MATLAB计算盒", "计算盒内嵌入 MATLAB 透明标识，左右端口表示输入与输出。"],
+  [46, "nastran", "Nastran计算盒", "计算盒内嵌入 Nastran 透明标识，左右端口表示输入与输出。"],
   [47, "op2", "OP2计算盒", "带记录条目的结果文件表示 OP2 文件适配。"],
-  [48, "proe", "Pro/E计算盒", "折线截面形成的实体表示 CAD 模型适配。"],
-  [49, "python", "Python计算盒", "双蛇图形标识 Python，两侧端口表示脚本的输入与输出。"],
+  [48, "proe", "Pro/E计算盒", "计算盒内嵌入 Pro/E 透明标识，左右端口表示输入与输出。"],
+  [49, "python", "Python计算盒", "计算盒内嵌入 Python 透明标识，左右端口表示脚本输入与输出。"],
   [50, "pythonFallback", "Python计算盒备用图标", "端口盒中的脚本窗口保留 Python 入口含义。"],
-  [51, "recurDyn", "RecurDyn计算盒", "包围关节点的回转箭头表示多体动力学适配。"],
-  [52, "sigFit", "SIGFit计算盒", "光路与曲面焦点表示光机模型适配。"],
-  [53, "sipesc", "SiPESC计算盒", "等轴测六面体表示 SiPESC 平台计算适配。"],
-  [54, "solidWorks", "SolidWorks计算盒", "实体与拉伸方向表示机械 CAD 模型适配。"],
-  [55, "thermal", "热分析计算盒", "琥珀色温度计区别于普通有限元适配。"],
-  [56, "nx", "UG/NX计算盒", "局部轴与空间方向线表示 CAD 几何适配。"],
-  [57, "virtualLab", "Virtual.Lab计算盒", "振动波形表示仿真分析适配。"],
+  [51, "recurDyn", "RecurDyn计算盒", "计算盒内嵌入 RecurDyn 透明标识，左右端口表示输入与输出。"],
+  [52, "sigFit", "SIGFit计算盒", "计算盒内嵌入 SIGFit 透明标识，左右端口表示输入与输出。"],
+  [53, "sipesc", "SiPESC计算盒", "计算盒内嵌入 SiPESC 透明标识，左右端口表示输入与输出。"],
+  [54, "solidWorks", "SolidWorks计算盒", "计算盒内嵌入 SolidWorks 透明标识，左右端口表示输入与输出。"],
+  [55, "thermal", "热分析计算盒", "计算盒内嵌入热分析标识，左右端口表示输入与输出。"],
+  [56, "nx", "UG/NX计算盒", "计算盒内嵌入 UG/NX 透明标识，左右端口表示输入与输出。"],
+  [57, "virtualLab", "Virtual.Lab计算盒", "计算盒内嵌入 Virtual.Lab 透明标识，左右端口表示输入与输出。"],
 ];
 
 // Replace this set when a new visual review is delivered. Caption-only changes do not count.
 const revisedArtIds = new Set([
-  "opt-33-abaqus", "opt-37-catia", "opt-39-code-v", "opt-54-solid-works", "opt-app-mc",
-  "opt-5-data-link", "opt-29-publish", "opt-32-parent-directory",
-  "opt-extra-15-最优参数回写", "opt-extra-19-远程提交", "opt-extra-19-获取远程结果",
+  "opt-33-abaqus", "opt-34-adams", "opt-35-amesim", "opt-36-ansys", "opt-37-catia",
+  "opt-38-cfx", "opt-39-code-v", "opt-40-excel", "opt-41-parser", "opt-42-fluent",
+  "opt-43-hyperworks", "opt-45-matlab", "opt-46-nastran", "opt-48-proe", "opt-49-python",
+  "opt-51-recur-dyn", "opt-52-sig-fit", "opt-53-sipesc", "opt-54-solid-works",
+  "opt-55-thermal", "opt-56-nx", "opt-57-virtual-lab", "opt-app-sl", "opt-app-pa",
+  "opt-5-data-link", "opt-12-lock-vertical", "opt-13-unlock-vertical",
+  "opt-61-data-export", "opt-62-data-import", "opt-79-restart",
+  "opt-extra-9-中英文切换", "opt-extra-10-变量映射", "opt-extra-11-循环迭代",
+  "opt-extra-12-变量上下限", "opt-extra-14-运行中", "opt-extra-15-学科耦合",
+  "opt-extra-15-方案对比", "opt-extra-15-失败重试", "opt-extra-17-自适应边界",
+  "opt-extra-19-单步执行", "opt-extra-20-复算验证", "opt-extra-23-多图联动",
+  "opt-extra-23-切换坐标轴", "opt-extra-24-结果变量切换", "opt-extra-25-双窗口视角同步",
 ]);
 export const optIcons: ReviewIcon[] = [
   ...commands("计算盒与连接", [
@@ -103,8 +115,9 @@ export const optIcons: ReviewIcon[] = [
   ]),
   ...applications.map((row) => {
     const key = row[1];
-    const artwork = key === "matlab" || key === "python"
-      ? brandMark(key) : { art: optApplicationArt(key) };
+    const artwork = localApplicationKeys.has(key)
+      ? { art: optApplicationArt(key as LocalAppArt) }
+      : brandMark(key as Brand);
     return { ...sourcedIcon(row, "软件与脚本计算盒", artwork.art, false), ...artwork };
   }),
   ...commands("脚本、数据与结果", [

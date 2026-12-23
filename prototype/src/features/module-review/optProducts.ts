@@ -2,12 +2,16 @@ import marks from "./marks.json";
 import { pen, portBox } from "./optArt";
 import type { ReviewIcon } from "./types";
 
-// Only use the reviewed, letter-free product marks. A vendor's initial is
-// not a useful substitute for the individual applications in its suite.
-type Brand = "matlab" | "python" | "converge" | "caeses" | "comsol" | "openfoam" | "paraview" | "origin" | "flow" | "gt";
+// Reviewed commercial software logos and transparent PNG marks embedded inside portBox.
+export type Brand =
+  | "abaqus" | "adams" | "amesim" | "ansys" | "catia" | "cfx" | "codeV"
+  | "excel" | "fluent" | "hyperworks" | "matlab" | "simulink" | "nastran"
+  | "patran" | "proe" | "python" | "recurDyn" | "sigFit" | "sipesc"
+  | "solidWorks" | "thermal" | "nx" | "virtualLab"
+  | "converge" | "caeses" | "comsol" | "openfoam" | "paraview" | "origin" | "flow" | "gt";
 export function brandMark(key: Brand) {
   const [markUrl, data] = marks[key];
-  return { art: portBox(`<image x="7.75" y="6.5" width="15" height="15" href="${data}"/>`), markUrl };
+  return { art: portBox(`<image x="7.25" y="6.5" width="16" height="16" preserveAspectRatio="xMidYMid meet" href="${data}"/>`), markUrl };
 }
 const { path: line, face, rect, dot, fillPath, blue, teal, amber, paper } = pen;
 const slab = (d: string) => face(d, "geo", "Left");
@@ -22,7 +26,7 @@ const symbol = (detail: string): Art => ({ art: portBox(detail) });
 // IDs are retained for selection and SVG filenames; only the label names the software.
 const groups: [string, Product[]][] = [
   ["工具树", [
-    ["sl", "Simulink", "反馈线连接信号处理块", symbol(line("M7 14h4m9 0h3v7H9v-3", blue) + hot("M11 8l10 6-10 6z"))],
+    ["sl", "Simulink", "Simulink 商软透明标识", brandMark("simulink")],
     ["ap", "Approximation", "曲线拟合离散样本", symbol(line("M8 20Q15 1 23 18", teal, 2) + dot(10, 14, 1.5, amber) + dot(17, 10, 1.5, amber) + dot(22, 17, 1.5, amber))],
     ["cmd", "CmdApplication", "终端提示符", symbol(rect(7, 8, 17, 14, "#203b5d", blue) + line("M10 11l4 4-4 4m6 0h5", paper, 1.7))],
     ["js", "JavaScript", "代码括号中的脚本活动点", symbol(codeBrackets + dot(15.5, 15, 2.4, amber))],
@@ -68,7 +72,7 @@ const groups: [string, Product[]][] = [
     ["a", "AutoCAD", "绘图角尺", symbol(slab("M8 21l14-14v14z") + fillPath("M14 18l5-5v5z", paper))],
     ["pw", "Pointwise", "曲线两端的网格控制点", symbol(line("M8 20Q10 8 23 9", blue, 2.1) + dot(9, 17, 2, teal) + dot(14, 11, 2, teal) + dot(22, 9, 2, amber))],
     ["gm", "Gmsh", "三维四面体网格", symbol(patch("M8 18l7-11 8 11-8 4z") + line("M15 7l1 10-8 1m8-1 7 1m-7-1-1 5", blue, 1.15))],
-    ["pa", "Patran", "附有约束支座的网格板", symbol(slab("M8 8h15v9H8z") + line("M13 8v9m5-9v9M9 12h13", paper, 1.1) + fillPath("M11 18l-3 4h6zm9 0-3 4h6z", teal))],
+    ["pa", "Patran", "Patran 商软透明标识", brandMark("patran")],
   ]],
   ["结构、流体及传热", [
     ["ma", "Ansys Mechanical", "载荷下的悬臂梁", symbol(line("M9 8v13", blue, 2.4) + patch("M10 11q8 0 13 6v4q-5-6-13-6z"))],

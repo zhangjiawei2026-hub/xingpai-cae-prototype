@@ -312,6 +312,7 @@
 .inspectorTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
 .inspectorTitle h3 { font-size: 15px; margin: 0 0 8px; }
 .inspectorTitle span { font-size: 10px; color: #875414; padding: 1px 4px; background: var(--selection-bg); border-radius: 2px; }
+.inspectorTitle .inspectorNew { color: #155c48; background: #d9f1e8; font-weight: 600; }
 .previewPatch {
   min-height: 112px;
   display: grid;

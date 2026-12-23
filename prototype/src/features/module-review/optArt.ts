@@ -89,7 +89,7 @@ function workflow() {
 function lock(open = false, vertical = false) {
   const x = vertical ? 5 : 0;
   return ground(16 + x, 26, 9) +
-    (vertical ? path("M6 5v22M3 8l3-3 3 3M3 24l3 3 3-3", blue, 1.55) : "") +
+    (vertical ? path("M5.5 5.5v21M2.8 8.4l2.7-2.9 2.7 2.9M2.8 23.6l2.7 2.9 2.7-2.9", blue, 1.75) : "") +
     move(x, 0,
       path(open ? "M12 14V9a5 5 0 0 1 10 0v1" : "M11 15V9a5 5 0 0 1 10 0v6", blue, 2.35) +
       rect(8, 14, 16, 12, "url(#geoLeft)", blue, 2.4) +
@@ -142,9 +142,9 @@ const parallelDesign = tile(8, 3, "geo", 19, 19) + tile(4, 8, "geo", 19, 19) +
   dot(7.3,17.5,2,amber) + dot(13.5,11.5,2,amber) + dot(20,24,2,amber);
 
 function dataTransfer(importing: boolean) {
-  const arrow = importing ? "M29 20H14m4-4-4 4 4 4" : "M14 20h15m-4-4 4 4-4 4";
+  const arrow = importing ? "M28.5 20H14m3.8-3.8L14 20l3.8 3.8" : "M14 20h14.5m-3.8-3.8L28.5 20l-3.8 3.8";
   return windowCard(path("M7 15h9", teal, 1.45), 3, 5, 20, 20, "teal") +
-    path(arrow, paper, 4.8) + path(arrow, blue, 1.95);
+    actionPath(arrow, blue, 2.05);
 }
 
 function plot(detail: string) {
@@ -163,7 +163,7 @@ export const optArt = {
     badge(path("M22 24.5h5", danger, 1.8), "acc"),
   insertBox: shadow + windowCard(path("M6 16h4m6 0h4", teal, 1.5) + tile(10, 13, "teal", 7, 5), 3, 5, 24, 20, "teal") +
     badge(addMark),
-  dataLink: dataCylinder + tile(25, 13, "acc", 5, 6) + path("M12 16h10m-3.5-3.5L22 16l-3.5 3.5", teal, 1.85),
+  dataLink: dataCylinder + tile(25, 13, "acc", 5, 6) + actionPath("M12 16h10.5m-3.6-3.6L22.5 16l-3.6 3.6", teal, 1.9),
   sendSignal: tile(3, 12, "geo", 7, 7) + dot(14, 15.5, 1.6, amber) +
     face("M16.5 14h5v-4.5l7 6-7 6V17h-5z", "acc", "Left"),
   signalLink: path("M6 15h6l2-5 4 10 2-5h6", amber, 2.1) + ports.join(""),
@@ -243,7 +243,7 @@ export const optArt = {
     dot(10, 19, 1.35, amber) + dot(14, 15, 1.35, amber) +
     dot(19, 16, 1.35, amber) + dot(23, 11, 1.35, amber)),
   pause: button + pauseBars,
-  restart: play + path("M25 16a9 9 0 1 1-3.9-7.4M21 5v4.5h4.5", teal, 1.65),
+  restart: play + path("M25 16a9 9 0 1 1-3.9-7.4M21.4 4.6v4.6h4.6", teal, 1.8),
   run: button + play,
   stop: button + face("M11 11h10v10H11z", "acc", "Left"),
 };
@@ -261,7 +261,7 @@ const applicationSymbols = {
   codeV: path("M-.1 3h4.6L9.3.6M-.1 6h4.6l4.8 2.4", amber, .9) +
     face("M2.4 0h3.4q-2 4.5 0 9H2.4q2-4.5 0-9z", "geo", "Left"),
   excel: path("M0 0h9v9H0zM0 3h9M0 6h9M3 0v9M6 0v9", teal, .85) + fillPath("M6 6h3v3H6z", "#ffc35c"),
-  parser: path("M0 0h4v8H0zM5 4h4m-2-2 2 2-2 2M1 2h2m-2 2h2", blue, 1.05),
+  parser: path("M0 0h4.2v8.4H0zM1 2.2h2.2M1 4.4h2.2", blue, 1.05) + path("M4.8 4.2h4.2M7 2.2l2 2-2 2", teal, 1.15),
   fluent: path("M0 2q3-4 8 1M0 5q3-4 8 1M0 8q3-4 8 1", teal, 1.15),
   hyperworks: path("M1 1h7v7H1zM1 1l7 7M8 1 1 8", blue, 1) + dot(4.5, 4.5, 1.3, amber),
   local: rect(0,1,9,6,"url(#geoTop)",blue,.6) + path("M4.5 7v2M2 9h5M1 3h7",blue,.85),

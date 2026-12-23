@@ -19,10 +19,10 @@ interface ReviewModule {
 }
 
 const modules: ReviewModule[] = [
-  { id: "opt", label: "SiPESC.OPT", icons: optIcons, sourceNote: "new 表示本轮视觉复核改过的图形。黄点沿用原表标记。新增项对应《图标(1).txt》条目。计算盒内只放图形，完整软件名称见图标下方。功能示意图不代表官方标识。" },
+  { id: "opt", label: "SiPESC.OPT", icons: optIcons, sourceNote: "new 表示本轮视觉复核改过的图形。黄点沿用原表标记。新增项对应《图标(1).txt》条目。软件计算盒内已嵌入商软透明标识，完整软件名称见图标下方。" },
   { id: "multibody", label: "多体", icons: multibodyIcons, demo: multibodyDemo, scenes: multibodyScenes, sourceNote: "多体!I12 有黄色底色，名称待确认。" },
   { id: "crease", label: "折痕", icons: creaseIcons, demo: creaseDemo, scenes: creaseScenes, sourceNote: "主表有 32 条，汇总为 11。另列 6 条标黄示例也收录于此。" },
-  { id: "electromagnetic", label: "电磁", icons: electromagneticIcons, demo: electromagneticDemo, scenes: electromagneticScenes, sourceNote: "电磁!E5 的原图与模型树馈源原图一致，E6 命令名仍待确认。界面示意使用原表明确命名的 6 个 Ribbon 命令。" },
+  { id: "electromagnetic", label: "电磁", icons: electromagneticIcons, demo: electromagneticDemo, scenes: electromagneticScenes, sourceNote: "已按评审意见将名称与程序对齐（新建阵列、天线模型、模型配置、变形误差、阵列单元配置、报告），天线模型已更新为相控阵，半功率波束宽度统一为直角坐标风格。" },
   { id: "lattice", label: "点阵", icons: latticeIcons, demo: latticeDemo, scenes: latticeScenes, sourceNote: "采用附件点阵!B7:N7 的 13 项标黄功能，归入前处理的「隐式建模」页签。表头汇总为 0。" },
 ];
 
@@ -48,11 +48,14 @@ function TileLabel({ icon }: { icon: ReviewIcon }) {
 function IconGallery({ module }: { module: ReviewModule }) {
   const [query, setQuery] = useState("");
   const [priorityOnly, setPriorityOnly] = useState(false);
+  const [revisedOnly, setRevisedOnly] = useState(false);
   const [selectedId, setSelectedId] = useState(module.demo?.initialTool ?? module.icons[0]?.id);
   const search = query.trim().toLocaleLowerCase();
   const detail = useRef<HTMLElement>(null);
+  const revisedCount = module.icons.filter((icon) => icon.revised).length;
   const filtered = module.icons.filter((icon) =>
     (!priorityOnly || icon.priority) &&
+    (!revisedOnly || icon.revised) &&
     [icon.label, icon.labelZh, icon.group, icon.meaning, icon.source].some((value) => value?.toLocaleLowerCase().includes(search)),
   );
   const groups = groupReviewIcons(filtered);
@@ -63,9 +66,13 @@ function IconGallery({ module }: { module: ReviewModule }) {
       <header className={s.galleryHead}>
         <div>
           <h2>图标库</h2>
-          <p role="status">{filtered.length === module.icons.length ? `${module.icons.length} 项` : `${filtered.length} / ${module.icons.length} 项`}</p>
+          <p role="status">{filtered.length === module.icons.length ? `${module.icons.length} 项（本轮 new ${revisedCount} 项）` : `${filtered.length} / ${module.icons.length} 项`}</p>
         </div>
         <div className={s.filters}>
+          <label className={s.priorityFilter}>
+            <input type="checkbox" checked={revisedOnly} onChange={(event) => setRevisedOnly(event.target.checked)} />
+            仅看 new
+          </label>
           <label className={s.priorityFilter}>
             <input type="checkbox" checked={priorityOnly} onChange={(event) => setPriorityOnly(event.target.checked)} />
             仅标黄
@@ -111,7 +118,11 @@ function IconGallery({ module }: { module: ReviewModule }) {
           ))}
         </div>
         {selected && <aside ref={detail} tabIndex={-1} className={s.inspector} aria-label="图标详情">
-          <div className={s.inspectorTitle}><h3>{selected.labelZh ?? selected.label}</h3>{selected.priority && <span>标黄</span>}</div>
+          <div className={s.inspectorTitle}>
+            <h3>{selected.labelZh ?? selected.label}</h3>
+            {selected.revised && <span className={s.inspectorNew}>new 本轮修改</span>}
+            {selected.priority && <span>标黄</span>}
+          </div>
           {selected.labelZh && <p className={s.sourceLabel}>{selected.label}</p>}
           <div className={s.previewPatch}><img src={iconImageSource(selected.art)} alt="" width={76} height={76} /></div>
           <div className={s.sizes}>

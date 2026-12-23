@@ -52,9 +52,12 @@ const artwork = {
     face("M3 10 11 14V23L3 19Z","paleLeft","quiet") +
     face("M11 14 19 10V19L11 23Z","paleRight","quiet") +
     face("M16 18V24C16 28 29 28 29 24V18Z","geoLeft") +
-    '<ellipse cx="22.5" cy="18" rx="6.5" ry="3" fill="url(#geoTop)" class="edge"/><path d="M16 5Q24 2 26 11M22 9L26 11 28 7" class="accent"/>' ,
-  move: `<g transform="translate(.5 4) scale(.77)">${blueBlock}</g>
-    <path d="M23 17V5M19 9L23 5 27 9M19.5 22H29M25 18L29 22 25 26" class="accent" style="stroke-width:2"/>`,
+    '<ellipse cx="22.5" cy="18" rx="6.5" ry="3" fill="url(#geoTop)" class="edge"/>' +
+    '<path d="M16 5.5Q24 3 25.8 11.2M22.2 8.6L25.8 11.4 28.2 7.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M16 5.5Q24 3 25.8 11.2M22.2 8.6L25.8 11.4 28.2 7.6" fill="none" stroke="#e88417" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  move: `<g transform="translate(.5 4) scale(.77)">${blueBlock}</g>` +
+    '<path d="M23 16.5V5.2M19.6 8.8L23 5.2 26.4 8.8M19.5 22.5H28.8M25.2 19.1L28.8 22.5 25.2 25.9" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M23 16.5V5.2M19.6 8.8L23 5.2 26.4 8.8M19.5 22.5H28.8M25.2 19.1L28.8 22.5 25.2 25.9" fill="none" stroke="#e88417" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/>',
   intersection,
   difference,
   union,
@@ -96,6 +99,7 @@ const rows: [keyof typeof artwork, string, string, string, string][] = [
 export const latticeIcons: ReviewIcon[] = rows.map(([key, label, group, cell, meaning]) => ({
   id: `lattice-${key}`, label, group, source: `点阵!${cell}7`, meaning,
   art: contactShadow(key) + artwork[key], priority: true,
+  revised: key === "convert" || key === "move" ? true : undefined,
 }));
 
 type Point = readonly [number, number, number];
