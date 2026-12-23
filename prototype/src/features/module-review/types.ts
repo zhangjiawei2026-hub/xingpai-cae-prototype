@@ -8,6 +8,7 @@ export interface ReviewIcon {
   art: string;
   markUrl?: string;
   priority?: boolean;
+  revised?: boolean;
 }
 
 export interface WorkspaceDemo {

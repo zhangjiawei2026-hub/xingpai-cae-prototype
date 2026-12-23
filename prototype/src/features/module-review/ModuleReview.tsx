@@ -19,7 +19,7 @@ interface ReviewModule {
 }
 
 const modules: ReviewModule[] = [
-  { id: "opt", label: "SiPESC.OPT", icons: optIcons, sourceNote: "黄点沿用原表标记。新增项对应《图标(1).txt》条目。计算盒中的产品缩写用于评审，具体来源见详情。" },
+  { id: "opt", label: "SiPESC.OPT", icons: optIcons, sourceNote: "new 表示本轮视觉复核改过的图形。黄点沿用原表标记。新增项对应《图标(1).txt》条目。计算盒内只放图形，完整软件名称见图标下方。功能示意图不代表官方标识。" },
   { id: "multibody", label: "多体", icons: multibodyIcons, demo: multibodyDemo, scenes: multibodyScenes, sourceNote: "多体!I12 有黄色底色，名称待确认。" },
   { id: "crease", label: "折痕", icons: creaseIcons, demo: creaseDemo, scenes: creaseScenes, sourceNote: "主表有 32 条，汇总为 11。另列 6 条标黄示例也收录于此。" },
   { id: "electromagnetic", label: "电磁", icons: electromagneticIcons, demo: electromagneticDemo, scenes: electromagneticScenes, sourceNote: "电磁!E5 的原图与模型树馈源原图一致，E6 命令名仍待确认。界面示意使用原表明确命名的 6 个 Ribbon 命令。" },
@@ -35,6 +35,16 @@ function downloadIcon(icon: ReviewIcon) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function isCalculationBoxGroup(group: string) {
+  return group === "软件与脚本计算盒" || group.startsWith("计算盒 · ");
+}
+function TileLabel({ icon }: { icon: ReviewIcon }) {
+  if (isCalculationBoxGroup(icon.group)) {
+    const [name, variant] = icon.label.split("计算盒");
+    return <span className={s.boxCaption}>{name}<small>计算盒{variant && ` · ${variant}`}</small></span>;
+  }
+  return <span>{icon.labelZh ?? icon.label}{icon.labelZh && <small className={s.originalLabel}>{icon.label}</small>}</span>;
+}
 function IconGallery({ module }: { module: ReviewModule }) {
   const [query, setQuery] = useState("");
   const [priorityOnly, setPriorityOnly] = useState(false);
@@ -77,7 +87,7 @@ function IconGallery({ module }: { module: ReviewModule }) {
           {[...groups].map(([group, icons]) => (
             <section key={group} aria-label={group} className={s.iconGroup}>
               <h3>{group}</h3>
-              <div className={s.iconGrid}>
+              <div className={s.iconGrid} data-boxes={isCalculationBoxGroup(group) || undefined}>
                 {icons.map((icon) => (
                   <button
                     key={icon.id}
@@ -85,12 +95,15 @@ function IconGallery({ module }: { module: ReviewModule }) {
                     type="button"
                     aria-pressed={selected?.id === icon.id}
                     aria-label={icon.labelZh ? `${icon.labelZh} ${icon.label}` : icon.label}
-                    aria-description={icon.priority ? "需求表标黄" : undefined}
+                    aria-description={[icon.revised && "本轮修改", icon.priority && "需求表标黄"].filter(Boolean).join("，") || undefined}
                     onClick={() => setSelectedId(icon.id)}
                   >
-                    {icon.priority && <span className={s.priorityDot} title="需求表标黄" aria-hidden="true" />}
+                    {(icon.revised || icon.priority) && <span className={s.cornerMarks} aria-hidden="true">
+                      {icon.revised && <span className={s.newBadge} title="本轮修改">new</span>}
+                      {icon.priority && <span className={s.priorityDot} title="需求表标黄" />}
+                    </span>}
                     <img alt="" src={iconImageSource(icon.art)} width={32} height={32} loading="lazy" />
-                    <span>{icon.labelZh ?? icon.label}{icon.labelZh && <small className={s.originalLabel}>{icon.label}</small>}</span>
+                    <TileLabel icon={icon} />
                   </button>
                 ))}
               </div>

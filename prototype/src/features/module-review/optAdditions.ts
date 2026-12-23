@@ -3,6 +3,7 @@ import type { ReviewIcon } from "./types";
 
 const {
   path: p,
+  actionPath,
   rect,
   dot,
   face,
@@ -44,7 +45,6 @@ const bars = face(
   "geo",
   "Left",
 );
-const arrow = p("M4 16H27M21 10l6 6-6 6", teal, 2.5);
 const reverse = (art: string) =>
   `<g transform="translate(32 0) scale(-1 1)">${art}</g>`;
 const turn =
@@ -134,6 +134,8 @@ const pair = (a: string, b: string) =>
 const split = win(p("M16 11V25", blue) + p("M7 21l5-6M19 15l5 6", teal, 2));
 const samplePlot = chart(scatter);
 const list = doc(p("M4 9H14M4 13H14M4 17H11", blue, 1.7));
+// Reserve the bottom of the sheet for the transfer, away from the text rows.
+const transferSheet = doc(p("M3.5 9h10m-10 4h7", blue, 1.45), 7, 3);
 const queue = [4, 13, 22]
   .map(
     (y, i) =>
@@ -184,7 +186,7 @@ group(6, "项目管理", [
   ["保存项目", folder() + mini(disk(), 14, 12, 0.62), "项目文件夹与磁盘"],
   [
     "加载项目",
-    folder() + p("M16 3V20M10 14L16 20 22 14", teal, 2.5),
+    folder() + actionPath("M19 3.5v16m-4-4 4 4 4-4", teal, 2.2),
     "向下箭头载入项目",
   ],
 ]);
@@ -239,15 +241,18 @@ group(9, "界面设置", [
   ],
 ]);
 group(10, "变量与数据传递", [
-  ["变量管理", list + text("x", 23, 26, 15, teal), "变量清单"],
+  ["变量管理", doc(p("M3.5 9h10m-10 4h7m-7 4h4", blue, 1.45)) +
+    dot(24, 23, 6, paper) + rect(18.7, 17.7, 10.6, 10.6, "url(#tealTop)", teal, 2) + text("x", 24, 26.5, 12, teal), "变量清单"],
   [
     "输入变量",
-    frame + text("x", 21, 21, 16) + mini(arrow, 0, 8, 0.5),
+    rect(8, 5, 20, 22, "url(#paleTop)", blue, 2) + text("x", 21.5, 20.5, 14) +
+      actionPath("M2.5 16h11m-3.5-3.5 3.5 3.5-3.5 3.5"),
     "箭头进入变量框",
   ],
   [
     "输出响应",
-    frame + text("y", 11, 19) + mini(arrow, 15, 8, 0.5),
+    rect(4, 5, 18, 22, "url(#paleTop)", blue, 2) + text("y", 10.5, 19.5, 14) +
+      actionPath("M16.5 16H29m-3.5-3.5L29 16l-3.5 3.5"),
     "响应 y 向外传递",
   ],
   [
@@ -271,14 +276,14 @@ group(10, "变量与数据传递", [
   ],
   [
     "变量映射",
-    text("x", 7, 14) +
-      text("y", 25, 26, 15, teal) +
-      p("M12 10H23V15M19 12L23 16 27 12", amber, 2),
+    text("x", 8, 13.5, 14) +
+      text("y", 22, 27, 14, teal) +
+      p("M15 9h7v6m-3-3 3 3 3-3", amber, 1.9),
     "将 x 对应到 y",
   ],
 ]);
 group(11, "工作流配置", [
-  ["公式计算盒", portBox(text("ƒx", 15, 19, 13)), "端口内的函数表达式"],
+  ["公式计算盒", portBox(p("M8 8v13h15", blue, 1.4) + p("M10 18q3 0 5-5t7-4", teal, 2) + dot(15, 13, 1.8, amber)), "曲线上的求值点表示公式计算"],
   [
     "自研程序计算盒",
     portBox(p("M11 10L7 15 11 20M20 10L24 15 20 20M17 8L14 22", teal, 2)),
@@ -289,8 +294,8 @@ group(11, "工作流配置", [
     doc(rect(3, 9, 12, 5, "url(#geoTop)", blue) + p("M3 18H15")),
     "文档中的待填字段",
   ],
-  ["参数写入", list + mini(arrow, 0, 10, 0.65), "写入文件字段"],
-  ["结果提取", list + mini(arrow, 13, 10, 0.65), "将结果从文档提取出来"],
+  ["参数写入", transferSheet + actionPath("M2.5 22H16m-3.8-3.8L16 22l-3.8 3.8"), "写入文件字段"],
+  ["结果提取", transferSheet + actionPath("M16 22h13m-3.8-3.8L29 22l-3.8 3.8"), "将结果从文档提取出来"],
   [
     "条件分支",
     graph + face("M9 16L15 10 21 16 15 22Z", "acc", "Left"),
@@ -328,7 +333,8 @@ group(12, "优化设置", [
     chart(p("M8 22Q17 -8 27 22", teal, 2) + dot(17, 7, 3, orange)),
     "标记曲线峰顶",
   ],
-  ["逼近指定值", target + mini(arrow, -1, 9, 0.46), "箭头指向靶心"],
+  ["逼近指定值", ring(19, 16, 10.5) + ring(19, 16, 5.5, teal) + dot(19, 16, 2.3, orange) +
+    actionPath("M2.5 16h11.8m-3.5-3.5 3.5 3.5-3.5 3.5", teal, 1.9), "箭头指向靶心"],
   ["等式约束", frame + text("=", 16, 23, 22), "严格相等"],
   ["不等式约束", frame + text("≤", 16, 23, 20), "单侧限制"],
   ["变量上下限", bounds + text("x", 16, 13, 12, teal), "两端限位约束变量区间"],
@@ -421,7 +427,7 @@ group(15, "流程与方案操作", [
   ],
   [
     "最优参数回写",
-    list + mini(star, 13, 0, 0.6) + mini(reverse(arrow), 13, 12, 0.6),
+    transferSheet + mini(star, 15.5, 0, 0.48) + actionPath("M29 22H16m3.8-3.8L16 22l3.8 3.8"),
     "将优选值返回参数文件",
   ],
   ["图表导出", chart(bars) + exportMark, "导出绘图结果"],
@@ -565,7 +571,7 @@ group(18, "样本与建模", [
 group(19, "任务调度", [
   [
     "远程提交",
-    cloud + p("M16 28V12M10 18L16 12 22 18", teal, 2.5),
+    cloud + actionPath("M16 28V13m-4 4 4-4 4 4", teal, 2.15),
     "向云端上传任务",
   ],
   ["任务队列", queue, "首项高亮的任务列表"],
@@ -591,7 +597,7 @@ group(19, "任务调度", [
   ],
   [
     "获取远程结果",
-    cloud + p("M16 11V28M10 22L16 28 22 22", teal, 2.5),
+    cloud + actionPath("M16 13v15m-4-4 4 4 4-4", teal, 2.15),
     "从云端下载结果",
   ],
 ]);

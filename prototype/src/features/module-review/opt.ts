@@ -1,10 +1,10 @@
-import { branded, products } from "./optProducts";
+import { brandMark, products } from "./optProducts";
 import { additions } from "./optAdditions";
 import type { ReviewIcon } from "./types";
 import { optApplicationArt, optArt } from "./optArt";
 
 type CommandArt = keyof typeof optArt;
-type ApplicationArt = Parameters<typeof optApplicationArt>[0] | Parameters<typeof branded>[0];
+type ApplicationArt = Parameters<typeof optApplicationArt>[0] | "matlab" | "python";
 type Row<Art> = [number, Art, string, string];
 
 function sourcedIcon(
@@ -45,7 +45,7 @@ const applications: Row<ApplicationArt>[] = [
   [46, "nastran", "Nastran计算盒", "分层的结构单元表示结构有限元适配。"],
   [47, "op2", "OP2计算盒", "带记录条目的结果文件表示 OP2 文件适配。"],
   [48, "proe", "Pro/E计算盒", "折线截面形成的实体表示 CAD 模型适配。"],
-  [49, "python", "Python计算盒", "中央脚本符号和两侧端口表示工作流中的脚本计算单元。"],
+  [49, "python", "Python计算盒", "双蛇图形标识 Python，两侧端口表示脚本的输入与输出。"],
   [50, "pythonFallback", "Python计算盒备用图标", "端口盒中的脚本窗口保留 Python 入口含义。"],
   [51, "recurDyn", "RecurDyn计算盒", "包围关节点的回转箭头表示多体动力学适配。"],
   [52, "sigFit", "SIGFit计算盒", "光路与曲面焦点表示光机模型适配。"],
@@ -56,6 +56,12 @@ const applications: Row<ApplicationArt>[] = [
   [57, "virtualLab", "Virtual.Lab计算盒", "振动波形表示仿真分析适配。"],
 ];
 
+// Replace this set when a new visual review is delivered. Caption-only changes do not count.
+const revisedArtIds = new Set([
+  "opt-33-abaqus", "opt-37-catia", "opt-39-code-v", "opt-54-solid-works", "opt-app-mc",
+  "opt-5-data-link", "opt-29-publish", "opt-32-parent-directory",
+  "opt-extra-15-最优参数回写", "opt-extra-19-远程提交", "opt-extra-19-获取远程结果",
+]);
 export const optIcons: ReviewIcon[] = [
   ...commands("计算盒与连接", [
     [3, "removeBox", "移除计算盒", "计算盒窗口右下的减号表示从工作流移除该节点。"],
@@ -97,8 +103,8 @@ export const optIcons: ReviewIcon[] = [
   ]),
   ...applications.map((row) => {
     const key = row[1];
-    const artwork = key === "parser" || key === "local" || key === "pythonFallback" || key === "thermal"
-      ? { art: optApplicationArt(key) } : branded(key);
+    const artwork = key === "matlab" || key === "python"
+      ? brandMark(key) : { art: optApplicationArt(key) };
     return { ...sourcedIcon(row, "软件与脚本计算盒", artwork.art, false), ...artwork };
   }),
   ...commands("脚本、数据与结果", [
@@ -135,4 +141,4 @@ export const optIcons: ReviewIcon[] = [
   ]),
   ...additions,
   ...products,
-];
+].map((icon) => revisedArtIds.has(icon.id) ? { ...icon, revised: true } : icon);

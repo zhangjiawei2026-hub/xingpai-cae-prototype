@@ -11,6 +11,9 @@ const edge = (tone: Tone) =>
 
 const path = (d: string, color = blue, width = 1.5) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// A narrow light keyline separates foreground actions from the edges they cross.
+const actionPath = (d: string, color = teal, width = 2) =>
+  path(d, paper, width + 2) + path(d, color, width);
 const fillPath = (d: string, color: string) =>
   `<path d="${d}" fill="${color}"/>`;
 const rect = (x: number, y: number, w: number, h: number, color: string, stroke: string, rx = 1.5) =>
@@ -160,13 +163,13 @@ export const optArt = {
     badge(path("M22 24.5h5", danger, 1.8), "acc"),
   insertBox: shadow + windowCard(path("M6 16h4m6 0h4", teal, 1.5) + tile(10, 13, "teal", 7, 5), 3, 5, 24, 20, "teal") +
     badge(addMark),
-  dataLink: dataCylinder + path("M12 16h13m-5-3 3 3-3 3", teal, 1.65) + tile(25, 13, "acc", 5, 6),
+  dataLink: dataCylinder + tile(25, 13, "acc", 5, 6) + path("M12 16h10m-3.5-3.5L22 16l-3.5 3.5", teal, 1.85),
   sendSignal: tile(3, 12, "geo", 7, 7) + dot(14, 15.5, 1.6, amber) +
     face("M16.5 14h5v-4.5l7 6-7 6V17h-5z", "acc", "Left"),
   signalLink: path("M6 15h6l2-5 4 10 2-5h6", amber, 2.1) + ports.join(""),
   workflow: workflow(),
-  exportWorkflow: '<g transform="translate(0 6) scale(.74)">' + workflow() +
-    '</g>' + path("M18 14 28 4m-8 0h8v8", blue, 2.1),
+  exportWorkflow: '<g transform="translate(0 8) scale(.72)">' + workflow() +
+    '</g>' + actionPath("M20 12 28 4m-6.5 0H28v6.5", blue, 2.15),
   lock: lock(),
   unlock: lock(true),
   lockVertical: lock(false, true),
@@ -200,10 +203,10 @@ export const optArt = {
   closeCurrent: windowCard(path("M9 16h10m-10 4h8", blue, 1), 4, 6, 23, 18) + badge(closeMark, "acc"),
   new: ground(13, 22, 9) + box(13, 5, 8, 9, "teal") + badge(addMark),
   open: folder(face("M17 9h7v4h-7z", "acc", "Left")),
-  publish: folder(path("M16 19V4m-4 4 4-4 4 4", teal, 2.2)),
+  publish: folder(actionPath("M19 19.5v-16m-4 4 4-4 4 4", teal, 2.2)),
   save: disk(),
   saveAs: disk(badge(path("m22 26.5 4.6-4.6 1 1-4.6 4.6-1.6.5z", amber, 1.05), "acc")),
-  parentDirectory: folder(path("M22 19H12v-5m-3 3 3-3 3 3", blue, 1.85)),
+  parentDirectory: folder(actionPath("M22 21H12V11m-3.5 3.5L12 11l3.5 3.5", blue, 1.95)),
   pythonScript: document(path("M4 18V9h3a2.5 2.5 0 0 1 0 5H4M10 12l2.5 5 2.5-5m-2.5 5-2 4", blue, 1.8)),
   report: document(path("M3.5 10.5h11m-11 3h9", blue, 1.2) +
     fillPath("M4 20v-3h2.2v3m2 0v-4h2.2v4m2 0v-5.2h2.2V20z", teal)),
@@ -246,10 +249,38 @@ export const optArt = {
 };
 
 const applicationSymbols = {
+  abaqus: face("M0 2 5 0 9 3 6 8 1 9z", "geo", "Top") +
+    face("M0 2 5 0 6 5z", "geo", "Left") + face("M1 9 6 5 6 8z", "acc", "Left") +
+    path("M9 3 6 5 1 9", blue, .8),
+  adams: path("M1.6 7.5 7.3 2.2", blue, 1.65) + dot(1.5, 7.6, 1.55, teal) + dot(7.6, 2, 1.55, blue),
+  amesim: path("M0 1h7v7H1V4h7", teal, 1.2) + dot(4.3, 1, 1.25, blue) + dot(4.3, 8, 1.25, blue),
+  ansys: path("M2 1v3h5V1M4.5 4v4", blue, 1.05) + dot(2, 1, 1.4) + dot(7, 1, 1.4) + dot(4.5, 8, 1.4, amber),
+  catia: face("M0 7Q1 1 4 1q3 2 5-1-1 6-4 8Q3 6 0 7z", "geo", "Left") +
+    path("M1.5 4.6q1.6-1.8 3.4-.7t2.7-1.3", paper, .85),
+  cfx: path("M0 1q3 5 8 3M0 7q3-4 8-3", teal, 1.05) + path("m6 2 2 2-2 2", blue, 1.1),
+  codeV: path("M-.1 3h4.6L9.3.6M-.1 6h4.6l4.8 2.4", amber, .9) +
+    face("M2.4 0h3.4q-2 4.5 0 9H2.4q2-4.5 0-9z", "geo", "Left"),
+  excel: path("M0 0h9v9H0zM0 3h9M0 6h9M3 0v9M6 0v9", teal, .85) + fillPath("M6 6h3v3H6z", "#ffc35c"),
   parser: path("M0 0h4v8H0zM5 4h4m-2-2 2 2-2 2M1 2h2m-2 2h2", blue, 1.05),
+  fluent: path("M0 2q3-4 8 1M0 5q3-4 8 1M0 8q3-4 8 1", teal, 1.15),
+  hyperworks: path("M1 1h7v7H1zM1 1l7 7M8 1 1 8", blue, 1) + dot(4.5, 4.5, 1.3, amber),
   local: rect(0,1,9,6,"url(#geoTop)",blue,.6) + path("M4.5 7v2M2 9h5M1 3h7",blue,.85),
+  nastran: face("M0 2l8-2v3L0 5z", "geo", "Left") + face("M0 6l8-2v3L0 9z", "geo", "Right") +
+    path("M2 4.3v1.3m4-2.2v1.3", blue, 1.4),
+  op2: rect(.3, .1, 8, 8.4, "url(#paleTop)", blue, .9) + path("M2 3.2h4m-4 2.5h1m1 0h2", teal, 1.1),
+  proe: face("M0 1 3.5 0v4.5L7 3l2 .8L3.5 6.5 0 5z", "geo", "Top") +
+    face("M0 5l3.5 1.5L9 3.8v2.6L3.5 9 0 7.5z", "geo", "Left"),
   pythonFallback: rect(0, 1, 9, 7, "url(#tealTop)", teal, .8) + path("M1 3h7m-5 2-1 1 1 1m3-2 1 1-1 1", teal, .8),
+  recurDyn: path("M1 5.3a3.4 3.4 0 1 1 5.5 3m2-.1-2 .1.1-2.1", teal, 1.35) +
+    dot(4.5, 4.5, 1.5, blue),
+  sigFit: path("M0 1q4 1.5 4 6m4-5q-1 3-4 5M0 7h8", teal, 1.05) + dot(4.2, 7, 1.25, amber),
+  sipesc: path("M4.5 0 9 2.2v4.6L4.5 9 0 6.8V2.2zM0 2.2l4.5 2.3L9 2.2M4.5 4.5V9", blue, 1.1),
+  solidWorks: face("M0 5 4.2 3 9 5l-4.5 2z", "geo", "Top") +
+    face("M0 5l4.5 2v2L0 7z", "geo", "Left") + face("M4.5 7 9 5v2L4.5 9z", "geo", "Right") +
+    actionPath("M5 4V-.6M3.3 1.1 5-.6l1.7 1.7", teal, 1.05),
   thermal: path("M3 5.8V1a1.2 1.2 0 0 1 2.4 0v4.8a2 2 0 1 1-2.4 0z", amber, 1.05) + dot(4.2, 7.4, 1.1, amber),
+  nx: path("M0 7h8M2 9V1m1 5 4-4", blue, 1.05) + path("M4.5 2H7v2.5", teal, 1.05),
+  virtualLab: path("M0 5h1.5l1-3 1.6 6 1.7-8L7 5h2", teal, 1.15),
 };
 
 export function optApplicationArt(name: keyof typeof applicationSymbols) {
@@ -266,4 +297,4 @@ export function portBox(detail: string) {
     rect(25.5, 14, 4, 5, "url(#accTop)", amber, .75);
 }
 
-export const pen = { path, fillPath, rect, dot, face, move, box, windowCard, document, folder, badge, tile, disk, blue, teal, amber, danger, paper };
+export const pen = { path, actionPath, fillPath, rect, dot, face, move, box, windowCard, document, folder, badge, tile, disk, blue, teal, amber, danger, paper };

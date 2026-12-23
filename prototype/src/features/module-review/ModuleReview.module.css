@@ -290,9 +290,16 @@
   background: var(--surface);
   cursor: pointer;
 }
+/* The complete product name is the identifier, particularly at toolbar size. */
+.iconGrid[data-boxes] { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+.iconGrid[data-boxes] .iconTile { grid-template-rows: 34px 1fr; }
+.boxCaption { display: flex; flex-direction: column; line-height: 1.35; text-wrap: balance; }
+.boxCaption small { margin-top: auto; padding-top: 2px; color: var(--ink-secondary); font-size: 11px; white-space: nowrap; }
 .iconTile:hover { background: #f0f5ff; border-color: var(--selected-border); }
 .iconTile[aria-pressed="true"] { border-color: #82a4d3; background: var(--blue-soft); color: #244f90; }
-.priorityDot { position: absolute; right: 6px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: #d98925; }
+.cornerMarks { position: absolute; right: 4px; top: 4px; display: inline-flex; align-items: center; gap: 2px; }
+.newBadge { padding: 0 2px; border-radius: 3px; background: #d9f1e8; color: #155c48; font: 600 10px/14px Arial, sans-serif; }
+.priorityDot { width: 6px; height: 6px; border-radius: 50%; background: #d98925; }
 .inspector {
   align-self: start;
   position: sticky;
